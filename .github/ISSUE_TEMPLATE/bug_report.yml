@@ -1,0 +1,80 @@
+name: Bug report
+description: Something in Ferry doesn't work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Please check the
+        [FAQ](https://satwikbasu.github.io/ferry/faq.html) first, in case it covers your problem.
+
+        **Before you post:** this report is public. Remove your name, email address,
+        playlist names you'd rather keep private, and anything that looks like a cookie,
+        token or Client ID from everything you paste, including the log.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The steps that lead to the problem.
+      placeholder: |
+        1. Open Ferry
+        2. Click ...
+        3. See ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Ferry version
+      description: Shown in Settings > About.
+      placeholder: "0.9.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows 11
+        - Windows 10
+        - Linux (AppImage)
+        - Linux (from source)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: os-details
+    attributes:
+      label: OS details
+      description: For Linux, the distribution and version (for example Ubuntu 24.04).
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser used for Ferry Connector
+      options:
+        - Chrome
+        - Edge
+        - Brave
+        - Other / not relevant
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        Open Settings > About > Open log folder and attach `app.log`, or paste the lines
+        around the problem. Remove personal information first (see the note at the top).
+      render: text
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Screenshots, how big your library is, or anything else that might help.

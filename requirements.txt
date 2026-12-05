@@ -1,0 +1,37 @@
+# UI framework (Flutter-based Python desktop UI)
+flet>=0.28,<0.29
+
+# Official Spotify API wrapper
+spotipy>=2.23.0
+
+# YouTube Music API wrapper with native OAuth support
+ytmusicapi>=1.4.0
+
+# NOTE: google-auth-oauthlib is NO LONGER REQUIRED
+# ytmusicapi now handles OAuth natively via ytmusicapi.auth.oauth
+
+# Fast fuzzy string matching
+rapidfuzz>=3.5.0
+
+# Cross-platform desktop notifications
+plyer>=2.1.0
+
+# OPTIONAL: system tray icon so closing the window hides the app while a
+# migration keeps running. The app falls back to minimize if these are missing.
+pystray>=0.19.0
+Pillow>=10.0.0
+
+# Testing framework
+pytest>=7.4.0
+
+# Code coverage for tests
+pytest-cov>=4.1.0
+
+# Token encryption at rest
+cryptography>=41.0.0
+
+# Load environment variables from .env file
+python-dotenv>=1.0.0
+
+# Master key storage in the OS keystore
+keyring>=24.0.0

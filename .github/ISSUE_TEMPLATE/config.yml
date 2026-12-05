@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Step-by-step guide
+    url: https://satwikbasu.github.io/ferry/
+    about: Installing Ferry, adding the browser helper, connecting Spotify and moving your music.
+  - name: Questions and answers (FAQ)
+    url: https://satwikbasu.github.io/ferry/faq.html
+    about: Common problems and their fixes.
+  - name: Report a security problem
+    url: https://github.com/satwikbasu/ferry/blob/main/SECURITY.md
+    about: Please report security problems privately by email, not as an issue.
