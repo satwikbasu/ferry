@@ -2,7 +2,7 @@
 flet>=0.28,<0.29
 
 # Official Spotify API wrapper
-spotipy>=2.23.0
+spotipy>=2.26.0
 
 # YouTube Music API wrapper with native OAuth support
 ytmusicapi>=1.4.0
