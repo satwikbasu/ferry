@@ -1,0 +1,15 @@
+#!/bin/sh
+# Stand-in for curl while the newest release is still a test build: GitHub's "latest" link ignores
+# pre-releases, so until the first normal release exists, "latest/download" is pointed at the test
+# build's files. Nothing else changes: the same script, the same files, the same checks.
+# Set FERRY_STAGE_TAG to the release whose files should be used (default v0.9.0-rc2); set it to
+# "none" once a normal release exists and this wrapper passes everything straight through.
+tag="${FERRY_STAGE_TAG:-v0.9.0-rc2}"
+args=""
+for a in "$@"; do
+    if [ "$tag" != "none" ]; then
+        a=$(printf '%s' "$a" | sed "s#/releases/latest/download/#/releases/download/$tag/#")
+    fi
+    args="$args '$(printf '%s' "$a" | sed "s/'/'\\\\''/g")'"
+done
+eval exec /usr/bin/curl $args

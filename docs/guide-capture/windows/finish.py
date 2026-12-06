@@ -5,6 +5,7 @@ a small JSON file per shot saying where to draw rings and what to hide:
 
     rings       [[x, y, w, h, number or 0], ...]   boxes in picture pixels
     blur        [[x, y, w, h], ...]                boxes to blur
+    scale       device scale of the picture, for the rings (default: this PC's)
     cover       [[x, y, w, h], ...]                boxes filled with the background colour
     allow       ["word", ...]                      public text the OCR check may leave readable
     footer_px   N                                  cut N pixels off the bottom
@@ -67,7 +68,7 @@ def finish_one(png: Path, scale: float, terms) -> Path:
     img = Image.open(png).convert("RGB")
     dx = dy = 0
     if meta.get("crop"):
-        x, y, w, h = meta["crop"]
+        x, y, w, h = (int(round(v)) for v in meta["crop"])
         img = privacy.crop(img, x, y, w, h)
         dx, dy = x, y
     if meta.get("footer_px"):
@@ -77,7 +78,7 @@ def finish_one(png: Path, scale: float, terms) -> Path:
         x, y = x - dx, y - dy
         fill = img.getpixel((min(img.width - 1, x + 10), min(img.height - 1, y + h - 10)))
         img.paste(fill, (max(0, x), max(0, y), min(img.width, x + w), min(img.height, y + h)))
-    blurs = [(x - dx, y - dy, w, h) for x, y, w, h in meta.get("blur", [])]
+    blurs = [(int(x - dx), int(y - dy), int(w), int(h)) for x, y, w, h in meta.get("blur", [])]
     if blurs:
         img = privacy.blur(img, blurs)
     out = GUIDE / png.name
@@ -94,7 +95,7 @@ def finish_one(png: Path, scale: float, terms) -> Path:
     rings = meta.get("rings") or []
     marks = [Mark(box=(r[0] - dx, r[1] - dy, r[2], r[3]), number=(r[4] or None) if len(r) > 4 else None) for r in rings]
     if marks:
-        img = annotate(img, marks, Style(scale=scale))
+        img = annotate(img, marks, Style(scale=meta.get("scale", scale)))
     img.save(out, optimize=True)
     print(f"ok   {out.name}  {img.width}x{img.height}  redacted_words={n}  rings={len(marks)}")
     return out

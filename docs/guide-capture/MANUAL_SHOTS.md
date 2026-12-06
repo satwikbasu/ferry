@@ -50,32 +50,24 @@ Also check (no picture needed): when Chrome starts the next time, does it show
 any message about developer mode extensions? Write down the exact wording and
 buttons in the pull request, so the FAQ can quote it.
 
-## Spotify developer dashboard
+## Spotify developer dashboard: scripted
 
-Use a Spotify account made for testing, never your personal account,
-and delete the test app afterwards. Browser: Chrome, fresh profile, 1280 x 800,
-English. Crop out the account avatar and name at the top right, or blur them.
+`docs/guide-capture/spotify/capture_spotify.py` takes the four Spotify pictures and the clip in a
+Chrome where the person has signed in to Spotify themselves. See its header for how to start that
+Chrome (a throwaway profile with a debugging port) and for what the run changes on the account:
+it creates one app named Ferry, takes the pictures, and deletes that app again unless `--keep` is
+given. The cookie banner and the account name are hidden by style rules, never clicked, and the
+Client ID is blurred. `finish_clip.py` blurs it on the clip's last frames and encodes the clip.
 
-| File | What to show | Window / area | Mark | Blur |
-|---|---|---|---|---|
-| `spotify-01-create-form.png` | `developer.spotify.com/dashboard/create`, form filled: App name `Ferry`, App description `Moves my playlists`, Redirect URI `http://127.0.0.1:29317/callback` already added (shown in the list under the box), **Web API** ticked, terms ticked, **Save** visible. Zoom the browser out (80%) if the whole form does not fit. | Browser 1280 x 800, crop away the empty sides | Small rings: 1 App name, 2 Redirect URIs list, 3 Web API, 4 Save | Avatar / account name |
-| `spotify-02-redirect-add.png` | Close-up of the Redirect URIs box with the address pasted in, before clicking **Add**. | Crop to about 900 x 260 around the field | Ring on **Add** | Nothing |
-| `spotify-03-settings.png` | The new app's page (after Save) with the **Settings** button. | Browser 1280 x 800 | Ring on **Settings** | Avatar / account name, the app's ID if it shows in the URL (blur the address bar part after `/dashboard/`) |
-| `spotify-04-client-id.png` | Settings > Basic Information with the **Client ID** row and its copy button. Do **not** click "View client secret". | Crop to about 1000 x 360 around the Client ID row | Ring on the Client ID value and copy button | **The Client ID value: blur all of it**, and the address bar app ID |
-| `spotify-create-app` (clip) | From the empty create form to clicking **Save**: type the name and description, paste the Redirect URI, click **Add**, tick **Web API**, tick terms, click **Save**. 12 to 15 s; speed up 1.5x if needed (`encode_clip.sh --speed 1.5`). | Browser 1280 x 800 | None | Avatar, and blur the Client ID on the final frame if it appears |
+Spotify's dashboard changes now and then. If a run stops because a button or field is missing,
+open the page by hand, see what changed, and adjust the selectors and the guide's wording together.
 
-After the shots: delete the test app on the dashboard (Settings > Delete).
+## Linux: scripted
 
-## Linux
-
-Wait until `install.sh` is live at `https://satwikbasu.github.io/ferry/install.sh`.
-Use a fresh Ubuntu 24.04 desktop (a virtual machine is fine), user `alex`,
-light theme, GNOME Terminal at 100 x 28 characters, default font.
-
-| File | What to show | Window / area | Mark | Blur |
-|---|---|---|---|---|
-| `linux-01-terminal.png` | Terminal with the install command pasted and its output finished (the line that says Ferry is installed). | Terminal window only | Ring on the command | The host name in the prompt if it is not generic |
-| `linux-install` (clip) | Open Terminal with `Ctrl + Alt + T`, paste the command, press Enter, the install finishes, then Ferry opens from the app menu. 10 to 15 s; speed up the download part (`encode_clip.sh --speed 2`). | Whole screen, 1280 x 800 | None | As above |
+`docs/guide-capture/linux/` builds an Ubuntu 24.04 container with GNOME Terminal, types the real
+install command, and `finish.py` makes the picture and the clip. Until the first normal release
+exists, the container points "latest release" at the newest test build (see `curl-stage`); run it
+again after the release (with `FERRY_STAGE_TAG=none`) so the files come from the real release.
 
 ## Checklist before committing
 

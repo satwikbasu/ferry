@@ -51,18 +51,18 @@ SPOTIFY_ERRORS = {
         ["different_account"],
     ),
     "redirect": (
-        "Spotify didn't accept the redirect address. In your app's Settings it must be "
-        "exactly " + REDIRECT_URI + ".",
+        "Spotify didn't accept the redirect address. Open your app on Spotify, click Edit, "
+        "and make sure the Redirect URI is exactly " + REDIRECT_URI + ".",
         ["copy_address", "open_dashboard", "try_again"],
     ),
     "auth_rejected": (
         "Spotify didn't accept the login. Check that the Client ID is right and that "
-        "the Redirect URI in your app's Settings is exactly " + REDIRECT_URI,
+        "the Redirect URI in your app (click Edit) is exactly " + REDIRECT_URI,
         ["fix_client_id", "copy_address", "open_dashboard", "try_again"],
     ),
     "invalid_client": (
         "Spotify doesn't recognise that Client ID. Check you copied the whole code "
-        "from your app's Settings page.",
+        "from your app's page on Spotify.",
         ["fix_client_id"],
     ),
     "not_allowed": (
@@ -1395,7 +1395,7 @@ class WelcomeScreen(BaseScreen):
                                                       disabled=True)
             body = [
                 self._t("2. Paste your Client ID", "headlineSmall"),
-                self._rich(["On your new app's page, click ", ("Settings", True), ". Copy the ",
+                self._rich(["Spotify opens your new app. Copy the ",
                             ("Client ID", True), " (a 32-character code) and paste it here. "
                             "You do NOT need the Client Secret."], role="bodyLarge"),
                 self.client_id_field,
@@ -1449,7 +1449,7 @@ class WelcomeScreen(BaseScreen):
                 # The ID that just failed: don't congratulate it with a green check.
                 self.client_id_helper.value = (
                     "This is the ID you just tried. Compare it with the Client ID on your "
-                    "app's Settings page.")
+                    "app's page on Spotify.")
                 self.client_id_helper.color = self._c("onSurfaceVariant")
                 field.border_color, field.border_width, field.suffix = self._c("outline"), 1, None
             else:

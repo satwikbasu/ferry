@@ -59,7 +59,7 @@
       <li class="step">
         <p>Fill in the form: <b>App name</b> Ferry, and <b>App description</b> anything, like Moves my playlists.</p>
         <figure class="clip">
-          <video data-clip autoplay muted loop playsinline preload="metadata" width="1280" height="800"
+          <video data-clip autoplay muted loop playsinline preload="metadata" width="900" height="914"
                  poster="assets/guide/spotify-create-app.poster.jpg" aria-label="Filling in Spotify's Create app form: name, description, Redirect URI added, Web API ticked, then Save.">
             <source src="assets/guide/spotify-create-app.webm" type="video/webm">
             <source src="assets/guide/spotify-create-app.mp4" type="video/mp4">
@@ -70,24 +70,20 @@
       </li>
       <li class="step">
         <p>In <b>Redirect URIs</b>, paste <span class="copyline"><code>http://127.0.0.1:29317/callback</code><button type="button" class="copy-mini" data-copy="http://127.0.0.1:29317/callback">Copy</button></span> and click <b>Add</b>.</p>
-        <figure><img width="1600" height="1000" src="assets/guide/spotify-02-redirect-add.png" alt="The Redirect URIs box with the address typed in. The Add button next to it is circled." loading="lazy" decoding="async"></figure>
+        <figure><img width="1594" height="240" src="assets/guide/spotify-02-redirect-add.png" alt="The Redirect URIs box with the address typed in. The Add button next to it is circled." loading="lazy" decoding="async"></figure>
         <p class="tip">Ferry already copied this address for you. It must be exactly the same, with no space at the end.</p>
       </li>
       <li class="step">
         <p>Under <b>Which API/SDKs are you planning to use?</b>, tick <b>Web API</b>.</p>
-        <figure><img width="1600" height="1000" src="assets/guide/spotify-01-create-form.png" alt="The finished Create app form, with Web API ticked." loading="lazy" decoding="async"></figure>
+        <figure><img width="1600" height="1625" src="assets/guide/spotify-01-create-form.png" alt="The finished Create app form, with Web API ticked." loading="lazy" decoding="async"></figure>
       </li>
       <li class="step">
         <p>Tick the box to agree to the terms, then click <b>Save</b>.</p>
-        
+        <p class="tip">Spotify opens the page of your new app straight away.</p>
       </li>
       <li class="step">
-        <p>On your new app's page, click <b>Settings</b>.</p>
-        <figure><img width="1600" height="1000" src="assets/guide/spotify-03-settings.png" alt="The page of the new Spotify app. The Settings button is circled." loading="lazy" decoding="async"></figure>
-      </li>
-      <li class="step">
-        <p>Copy the <b>Client ID</b>. You do not need the Client Secret.</p>
-        <figure><img width="1600" height="1000" src="assets/guide/spotify-04-client-id.png" alt="The app's Settings page. The Client ID, blurred in this picture, is circled." loading="lazy" decoding="async"></figure>
+        <p>Spotify opens your new app. Click the copy button next to <b>Client ID</b>. You do not need the Client Secret.</p>
+        <figure><img width="817" height="248" src="assets/guide/spotify-04-client-id.png" alt="The new app's page, Basic Information. The Client ID, blurred in this picture, and the copy button next to it are circled." loading="lazy" decoding="async"></figure>
         <p class="tip">The Client ID is a code of 32 letters and numbers.</p>
       </li>
       <li class="step">
@@ -103,9 +99,9 @@
       <div class="note">
         <h2>If something goes wrong</h2>
         <ul>
-          <li><b>Spotify didn't accept the redirect address.</b> Open your app's Settings on Spotify, click Edit, and check the Redirect URI is exactly
+          <li><b>Spotify didn't accept the redirect address.</b> Open your app on Spotify, click Edit, and check the Redirect URI is exactly
           <code>http://127.0.0.1:29317/callback</code>. Then click Save.</li>
-          <li><b>Spotify doesn't recognise that Client ID.</b> Copy the Client ID again from your app's Settings page. Make sure it's the Client ID, not the secret.</li>
+          <li><b>Spotify doesn't recognise that Client ID.</b> Copy the Client ID again from your app's page on Spotify. Make sure it's the Client ID, not the secret.</li>
           <li><b>This Spotify account is on the Free plan.</b> Spotify only lets Premium accounts use personal apps. Free support is coming in a future update.</li>
           <li><b>Another program is using the address the Spotify login needs.</b> Close other apps and try again. Restarting the computer also fixes it.</li>
           <li><b>This account isn't allowed to use the app yet.</b> On your app's page on Spotify, open User Management and add your Spotify email.</li>
