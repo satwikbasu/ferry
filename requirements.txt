@@ -5,7 +5,7 @@ flet>=0.28,<0.29
 spotipy>=2.23.0
 
 # YouTube Music API wrapper with native OAuth support
-ytmusicapi>=1.4.0
+ytmusicapi>=1.12.4
 
 # NOTE: google-auth-oauthlib is NO LONGER REQUIRED
 # ytmusicapi now handles OAuth natively via ytmusicapi.auth.oauth
