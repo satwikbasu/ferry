@@ -28,7 +28,7 @@ pytest>=7.4.0
 pytest-cov>=4.1.0
 
 # Token encryption at rest
-cryptography>=41.0.0
+cryptography>=51.0.0
 
 # Load environment variables from .env file
 python-dotenv>=1.0.0
