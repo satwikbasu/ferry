@@ -11,7 +11,7 @@ ytmusicapi>=1.4.0
 # ytmusicapi now handles OAuth natively via ytmusicapi.auth.oauth
 
 # Fast fuzzy string matching
-rapidfuzz>=3.5.0
+rapidfuzz>=3.14.7
 
 # Cross-platform desktop notifications
 plyer>=2.1.0
