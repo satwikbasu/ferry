@@ -1,6 +1,6 @@
 name: Deploy the website
 
-# The site is rebuilt when its files change, when a release is published, and every few hours,
+# The site is rebuilt when its files change, when a release is published, and every hour,
 # so the numbers in the home page banner (downloads, visitors, last update) stay current.
 on:
   push:
@@ -13,7 +13,7 @@ on:
   release:
     types: [published]
   schedule:
-    - cron: "17 */3 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -41,6 +41,7 @@ jobs:
       - name: Collect the banner numbers
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
         run: python3 .github/scripts/site_stats.py --out docs/site/assets/stats.json
 
       - name: Upload the site

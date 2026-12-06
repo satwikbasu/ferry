@@ -227,3 +227,15 @@ The structure is ready for it: `build.py` stops early on macOS, Flet's
 registry code already knows the macOS native-messaging locations. Still to do: an
 `.app`/`.dmg` step, code signing and notarisation, and a `macos-latest` job in
 `release.yml`.
+
+## The website's numbers
+
+The home page banner shows downloads, visitors and the last update. `.github/scripts/site_stats.py` writes them
+into `docs/site/assets/stats.json` while the site is built, and the site is rebuilt every hour, when a release is
+published, and when its files change.
+
+- **Downloads and last update** come from GitHub's public release data. `downloads_baseline` in
+  `.github/site-stats.json` is subtracted (downloads made while testing).
+- **Visitors** come from GoatCounter (`goatcounter` in the same file is the site code). GoatCounter's public counter
+  is cached for up to four hours. For an exact total, create a token with "read statistics" in GoatCounter
+  (Settings, API) and save it as the repository secret `GOATCOUNTER_TOKEN`.

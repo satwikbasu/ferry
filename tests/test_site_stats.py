@@ -53,6 +53,24 @@ def test_visitors_are_none_without_a_counter():
     assert site_stats.visitors("") is None
 
 
+def test_visitors_prefer_the_exact_api_total_and_fall_back_to_the_cached_counter(monkeypatch):
+    calls = []
+
+    def fake(url, token=""):
+        calls.append((url.split("?")[0], bool(token)))
+        if "/api/v0/stats/total" in url:
+            if token == "bad":
+                raise OSError("denied")
+            return {"total": 4321}
+        return {"count": "1 000", "count_unique": "1 000"}
+
+    monkeypatch.setattr(site_stats, "fetch_json", fake)
+    assert site_stats.visitors("x", token="good") == 4321                  # the exact total
+    assert site_stats.visitors("x", token="bad") == 1000                   # token refused: public counter
+    assert site_stats.visitors("x") == 1000                                # no token: public counter
+    assert all(not url.endswith("/api/v0/stats/total") for url, _ in calls[-1:])
+
+
 def test_config_file_is_valid_and_has_the_expected_keys():
     cfg = json.loads((REPO / ".github" / "site-stats.json").read_text(encoding="utf-8"))
     assert isinstance(cfg["downloads_baseline"], int) and cfg["downloads_baseline"] >= 0

@@ -14,8 +14,10 @@ Downloads
 
 Visitors
     The total comes from GoatCounter (a privacy-friendly counter with no cookies and
-    no personal data) when `goatcounter` is set in .github/site-stats.json. Without it
-    the file has `"visitors": null` and the page hides that tile.
+    no personal data) when `goatcounter` is set in .github/site-stats.json. With the
+    secret GOATCOUNTER_TOKEN it is exact; without it the public counter is used, which
+    GoatCounter caches for up to four hours. With no counter at all the file has
+    `"visitors": null` and the page hides that tile.
 
 Last update
     The newest normal release: its version and date.
@@ -78,15 +80,29 @@ def all_releases(token: str = "") -> list:
         page += 1
 
 
-def visitors(code: str, base: str = "https://{code}.goatcounter.com") -> int | None:
-    """The site's visitor total from GoatCounter's public counter; None when it cannot be read."""
+def visitors(code: str, base: str = "https://{code}.goatcounter.com", token: str = "") -> int | None:
+    """The site's visitor total from GoatCounter; None when it cannot be read.
+
+    With an API token (GOATCOUNTER_TOKEN, "read statistics") the total is exact as of now. Without
+    one it falls back to the public counter, which GoatCounter caches for up to four hours.
+    """
     if not code:
         return None
+    root = base.format(code=code)
+    if token:
+        try:
+            data = fetch_json(root + "/api/v0/stats/total?start=2020-01-01T00:00:00Z&end="
+                              + datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), token)
+            total = parse_count(data.get("total") if isinstance(data, dict) else None)
+            if total is not None:
+                return total
+        except (urllib.error.URLError, OSError, ValueError):
+            pass
     try:
-        data = fetch_json(base.format(code=code) + "/counter/TOTAL.json")
+        data = fetch_json(root + "/counter/TOTAL.json")
     except (urllib.error.URLError, OSError, ValueError):
         return None
-    return parse_count(data.get("count_unique") if isinstance(data, dict) else None)
+    return parse_count(data.get("count") if isinstance(data, dict) else None)
 
 
 def main(argv=None) -> int:
@@ -95,7 +111,8 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     config = json.loads(CONFIG.read_text(encoding="utf-8")) if CONFIG.exists() else {}
     stats = collect(all_releases(os.environ.get("GITHUB_TOKEN", "")), config.get("downloads_baseline", 0))
-    stats["visitors"] = visitors(config.get("goatcounter", ""), os.environ.get("GOATCOUNTER_BASE", "https://{code}.goatcounter.com"))
+    stats["visitors"] = visitors(config.get("goatcounter", ""), os.environ.get("GOATCOUNTER_BASE", "https://{code}.goatcounter.com"),
+                                os.environ.get("GOATCOUNTER_TOKEN", ""))
     stats["generated"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
