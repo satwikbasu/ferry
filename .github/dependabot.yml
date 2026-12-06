@@ -1,5 +1,7 @@
-# Keeps the build and test tooling current. Flet stays on the 0.28 line (see CONTRIBUTING.md),
-# so only its patch releases are proposed.
+# GitHub Actions are kept current automatically. Python dependencies are raised on purpose, not by
+# bot (ytmusicapi in particular changes with YouTube Music, so a new version needs a real test run);
+# `open-pull-requests-limit: 0` leaves only security updates for them. Flet stays on the 0.28 line
+# (see CONTRIBUTING.md).
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -12,6 +14,7 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
     ignore:
       - dependency-name: "flet*"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
@@ -21,6 +24,7 @@ updates:
     directory: "/packaging"
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
     ignore:
       - dependency-name: "flet*"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
