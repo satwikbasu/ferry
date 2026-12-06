@@ -1,11 +1,19 @@
 name: Deploy the website
 
+# The site is rebuilt when its files change, when a release is published, and every few hours,
+# so the numbers in the home page banner (downloads, visitors, last update) stay current.
 on:
   push:
     branches: [main]
     paths:
       - "docs/site/**"
       - ".github/workflows/pages.yml"
+      - ".github/scripts/site_stats.py"
+      - ".github/site-stats.json"
+  release:
+    types: [published]
+  schedule:
+    - cron: "17 */3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -29,6 +37,11 @@ jobs:
 
       - name: Set up Pages
         uses: actions/configure-pages@v6
+
+      - name: Collect the banner numbers
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/scripts/site_stats.py --out docs/site/assets/stats.json
 
       - name: Upload the site
         uses: actions/upload-pages-artifact@v5

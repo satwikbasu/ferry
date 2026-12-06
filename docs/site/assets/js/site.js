@@ -2,6 +2,19 @@
 (function () {
   "use strict";
 
+  /* ---- Visit counter (GoatCounter: no cookies, no personal data) -------- */
+  // The counter's site code. Empty until the counter exists; keep it equal to "goatcounter" in .github/site-stats.json.
+  var GOATCOUNTER = "";
+  var nav = window.navigator || {};
+  var optedOut = nav.doNotTrack === "1" || window.doNotTrack === "1" || nav.msDoNotTrack === "1" || nav.globalPrivacyControl === true;
+  if (GOATCOUNTER && !optedOut) {
+    var counter = document.createElement("script");
+    counter.async = true;
+    counter.src = "https://gc.zgo.at/count.js";
+    counter.setAttribute("data-goatcounter", "https://" + GOATCOUNTER + ".goatcounter.com/count");
+    document.head.appendChild(counter);
+  }
+
   /* ---- Copy buttons -------------------------------------------------- */
   function fallbackCopy(text) {
     var area = document.createElement("textarea");

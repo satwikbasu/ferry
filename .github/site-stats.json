@@ -1,0 +1,5 @@
+{
+  "goatcounter": "",
+  "downloads_baseline": 20,
+  "note": "downloads_baseline is the number of downloads made while testing; it is subtracted so the website's counter starts honest. goatcounter is the site code of the visitor counter (empty until it exists)."
+}
