@@ -2,7 +2,9 @@
 flet>=0.28,<0.29
 
 # Official Spotify API wrapper
-spotipy>=2.23.0
+# spotipy 2.26 reads playlist items from /playlists/{id}/items; Spotify removed the old /tracks endpoint
+# for apps created since February 2026, so older versions fail for new users.
+spotipy>=2.26.0
 
 # YouTube Music API wrapper with native OAuth support
 ytmusicapi>=1.4.0
