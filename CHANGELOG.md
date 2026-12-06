@@ -3,7 +3,7 @@
 All notable changes to Ferry are listed here. Versions follow
 [Semantic Versioning](https://semver.org/); 0.x releases are public betas.
 
-## [0.9.0] - 2026-12-05
+## [0.9.0] - 2026-12-06
 
 First public beta.
 
@@ -15,7 +15,7 @@ First public beta.
 - Connect Spotify with a short guided setup (you create your own free Spotify
   app, so you are never stuck behind someone else's limits).
 - Connect YouTube Music with one click through a small browser extension for
-  Chrome or Edge. It only reads your YouTube Music sign-in and hands it to the
+  Chrome, Edge or Brave. It only reads your YouTube Music sign-in and hands it to the
   app on this computer.
 - Pick everything at once, or choose playlists one by one.
 - Finds each song on YouTube Music and skips covers, tribute acts and fan
@@ -47,5 +47,8 @@ First public beta.
   through adding it with "Load unpacked".
 - Firefox, Safari and Snap/Flatpak browsers are not supported yet.
 - macOS builds are not available yet.
-- Windows and Linux downloads are not code-signed yet, so Windows SmartScreen
-  may ask you to confirm ("More info" > "Run anyway").
+- Windows and Linux downloads are not code-signed yet. Windows may ask you to
+  confirm ("More info" > "Run anyway"), and on a Windows 11 PC with Smart App
+  Control switched on it blocks the installer completely. The install guide
+  (https://satwikbasu.github.io/ferry/install-windows.html#blocked) shows what
+  each message looks like and how to go on.
