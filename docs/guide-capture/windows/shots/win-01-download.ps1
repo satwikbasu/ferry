@@ -49,28 +49,43 @@ Invoke-WithCleanDesktop {
         $dest = Join-Path $dl $file
         $deadline = (Get-Date).AddSeconds(150)
         $openFile = $null
+        $pressed = 0
         while ((Get-Date) -lt $deadline) {
             $openFile = Find-BrowserControl $profile @{ NameLike = '^Open file$' } -TimeoutSec 1
             if ($openFile -and (Test-Path $dest)) { break }
             foreach ($n in 'Keep anyway', 'Keep') {
                 $b = Find-BrowserControl $profile @{ Name = $n; Type = 'Button' } -TimeoutSec 1
-                if ($b) { Write-Step "pressing $n"; Invoke-Control $b | Out-Null; Start-Sleep 2; break }
+                if ($b) {
+                    Write-Step "pressing $n"
+                    if (-not $pressed -and $n -eq 'Keep') {
+                        # The warning every visitor sees: a picture of just that box, ring on Keep.
+                        $r = Get-ControlRect $b; $k = (Get-Scale) / 1.25
+                        $x0 = [int]($r.X - 66 * $k); $y0 = [int]($r.Y - 159 * $k)
+                        Save-RegionShot $x0 $y0 ([int](487 * $k)) ([int](229 * $k)) (Join-Path $RawDir 'win-01b-edge-keep.png')
+                        Save-ShotMeta $RawDir 'win-01b-edge-keep' @{ rings = @(, @(($r.X - $x0), ($r.Y - $y0), $r.Width, $r.Height, 0)) }
+                    }
+                    $pressed++
+                    Invoke-Control $b -Visible | Out-Null; Start-Sleep 2; break
+                }
             }
             Start-Sleep 2
         }
         if (-not (Test-Path $dest)) { throw "the download did not finish: $dest" }
         Start-Sleep 1
 
-        # Close the empty tab the address-bar download left, so the release page shows.
+        # If the download was started from the address bar, close the empty tab it left.
         if (-not $link) {
             $big = Wait-BrowserWindow $profile
             Set-WindowFront $big
             Send-Key @(0x11, 0x57); Start-Sleep -Milliseconds 1500
-            $openFile = Find-BrowserControl $profile @{ NameLike = '^Open file$' } -TimeoutSec 2
-            if (-not $openFile) {
-                Send-Key @(0x11, 0x4A); Start-Sleep 2
-                $openFile = Find-BrowserControl $profile @{ NameLike = '^Open file$' } -TimeoutSec 4
-            }
+        }
+        # Edge closes its downloads panel after Keep: open it again so the finished download shows.
+        $openFile = Find-BrowserControl $profile @{ NameLike = '^Open file$' } -TimeoutSec 2
+        if (-not $openFile) {
+            $big = Wait-BrowserWindow $profile
+            Set-WindowFront $big
+            Send-Key @(0x11, 0x4A); Start-Sleep 2
+            $openFile = Find-BrowserControl $profile @{ NameLike = '^Open file$' } -TimeoutSec 5
         }
         $big = Wait-BrowserWindow $profile
         Set-WindowFront $big
@@ -78,7 +93,8 @@ Invoke-WithCleanDesktop {
         $s = Get-Scale
         $fr = Get-WindowFrame $big
         Save-RegionShot $fr.X $fr.Y $fr.Width ([int]([math]::Min($fr.Height, 500 * $s))) $shot
-        if ($openFile) {
+        $br = if ($openFile) { $openFile.Current.BoundingRectangle } else { $null }
+        if ($openFile -and -not $br.IsEmpty -and -not [double]::IsInfinity($br.X)) {
             $ctl = Get-ControlRect $openFile
             # The page is a public GitHub page: its owner name is not private.
             Save-ShotMeta $RawDir 'win-01-download' @{ rings = @(, @(($ctl.X - $fr.X), ($ctl.Y - $fr.Y), $ctl.Width, $ctl.Height, 0)); allow = @('satwik', 'satwikbasu', 'basu') }

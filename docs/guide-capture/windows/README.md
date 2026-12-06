@@ -40,7 +40,7 @@ finished pictures into `docs/site/assets/guide/`.
 
 | File | What it shows |
 |---|---|
-| `win-01-download.png` | The release page and the finished download in Edge |
+| `win-01b-edge-keep.png` | Edge's "could harm your device" box with Keep circled, after clicking the site's download button |
 | `win-security-warning.png` | The "Open File - Security Warning" box |
 | `win-04-installer-welcome.png`, `win-05-installer-finish.png` | Ferry Setup |
 | `win-06-start-menu.png` | Ferry in the Start menu |
