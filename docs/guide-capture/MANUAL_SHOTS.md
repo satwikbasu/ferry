@@ -35,29 +35,16 @@ rings and numbers listed below (or add them by hand in the same style:
   done before the file is committed. Check every picture at 100% zoom before
   committing.
 
-## Windows: download and install
+## Windows: scripted
+
+The download, installer, Start menu, folder picker and uninstall pictures are taken by
+`docs/guide-capture/windows/run_windows_captures.ps1` (see the README next to it). The two Windows
+boxes below can only be taken by hand, because they need system settings changed first:
 
 | File | What to show | Window / area | Mark | Blur |
 |---|---|---|---|---|
-| `win-01-download.png` | Edge or Chrome with the download finished: the downloads panel showing `Ferry-Setup-0.9.0-x64.exe` and its **Open file** link. Downloaded from the real GitHub release page. | Browser window 1280 x 800, crop to the top 1280 x 500 | Ring 1 on **Open file** | Any other downloads in the list |
-| `win-02-smartscreen.png` (spare; the page uses the clip) | The blue **Windows protected your PC** dialog right after opening the installer. | The dialog only (Window mode) | Ring 1 on **More info** | Nothing (it shows no personal data) |
-| `win-03-run-anyway.png` | Same dialog after clicking More info: App, Publisher: Unknown publisher, and the **Run anyway** button. | The dialog only | Ring 2 on **Run anyway** | Nothing |
-| `win-smartscreen` (clip) | Double-click the installer in the downloads panel, the dialog appears, click **More info**, click **Run anyway**, installer opens. 8 to 12 s. | The area around the dialog, about 900 x 700 | None (the pointer shows it) | Nothing |
-| `win-04-installer-welcome.png` | First page of the Ferry installer. | Installer window | Ring on the **Next** (or **Install**) button | Nothing |
-| `win-05-installer-finish.png` | Last page, with **Launch Ferry** ticked. | Installer window | Ring on **Finish** | Nothing |
-| `win-06-start-menu.png` | Start menu opened, `Ferry` typed in search, Ferry as the best match with its icon. | Start menu only | Ring on the Ferry result | The user name and picture at the bottom left of Start (or crop them out) |
-| `win-08-tray.png` | Taskbar corner with the hidden-icons arrow open, showing the Ferry tray icon while a migration runs (the dot on the icon). Hover it so the tooltip shows. | Crop to about 500 x 300 around the tray | Ring on the Ferry icon | Other tray apps if they reveal anything personal |
-| `win-09-uninstall.png` | Settings > Apps > Installed apps, search `Ferry`, the **...** menu open with **Uninstall**. | Settings window 1280 x 800 | Ring on **Uninstall** | The user name and picture in the Settings sidebar |
-
-## Windows: adding the extension (the folder picker)
-
-The browser side of this step is captured automatically in Chrome, Edge and
-Brave. Only the Windows folder picker has to be shot by hand.
-
-| File | What to show | Window / area | Mark | Blur |
-|---|---|---|---|---|
-| `win-07-folder-picker-paste.png` | In Chrome, click **Load unpacked**. In the **Select the extension directory** window, click the address bar at the top, press `Ctrl + V` to paste the path Ferry copied (`%LOCALAPPDATA%\Programs\Ferry\extension`), press Enter, so the folder's contents show. | The folder picker window only | Ring 1 on the address bar, ring 2 on **Select Folder** | The user name if a full `C:\Users\<name>` path is visible |
-| `win-folder-picker` (clip, optional) | The same, from clicking the address bar to clicking **Select Folder** and the Ferry Connector card appearing. 10 to 15 s. | Browser window 1280 x 800 | None | As above |
+| `win-02-smartscreen.png` | The blue **Windows protected your PC** box after opening the installer, with **Check apps and files** turned on in Windows Security. | The dialog only (Window mode) | Ring 1 on **More info** | Nothing |
+| `win-03-run-anyway.png` | Same box after clicking More info: App, Publisher: Unknown publisher, and the **Run anyway** button. | The dialog only | Ring on **Run anyway** | Nothing |
 
 Also check (no picture needed): when Chrome starts the next time, does it show
 any message about developer mode extensions? Write down the exact wording and
