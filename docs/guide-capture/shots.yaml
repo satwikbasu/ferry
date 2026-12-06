@@ -114,7 +114,7 @@ app_shots:
   - {file: app-06-youtube-setup,   state: youtube-guide,     what: "YouTube Music: the add-the-extension guide with the folder path"}
   - {file: app-07-connected,       state: both-connected,    what: "Both accounts connected; Choose what to move", mark: "Choose what to move"}
   - {file: app-08-choose,          state: choose,            what: "Playlist chooser with a sample library, Select all clicked", click: "Select all", mark: "Start moving"}
-  - {file: app-09-moving,          state: moving, manual: true, what: "Moving your music, partway through (take from a real run; see MANUAL_SHOTS.md)"}
+  - {file: app-09-moving,          state: moving, progress: 0.42, what: "Moving your music, partway through (a stand-in migration with made-up songs)"}
   - {file: app-10-results,         state: results,           what: "Done, with a few gaps"}
   - {file: app-11-not-found,       state: not-found,         what: "Songs we couldn't find, sample songs", click: "View"}
   - {file: app-12-settings,        state: settings,          what: "Settings"}

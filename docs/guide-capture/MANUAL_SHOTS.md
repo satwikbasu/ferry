@@ -77,16 +77,6 @@ light theme, GNOME Terminal at 100 x 28 characters, default font.
 | `linux-01-terminal.png` | Terminal with the install command pasted and its output finished (the line that says Ferry is installed). | Terminal window only | Ring on the command | The host name in the prompt if it is not generic |
 | `linux-install` (clip) | Open Terminal with `Ctrl + Alt + T`, paste the command, press Enter, the install finishes, then Ferry opens from the app menu. 10 to 15 s; speed up the download part (`encode_clip.sh --speed 2`). | Whole screen, 1280 x 800 | None | As above |
 
-## The app during a real migration
-
-This one needs a real run, so they are taken by hand from the app (Windows,
-light mode, window at its default size). Use a test Spotify account whose
-playlists have made-up names, or blur every playlist and song name.
-
-| File | What to show | Mark | Blur |
-|---|---|---|---|
-| `app-09-moving.png` | "Moving your music", partway through, with the progress bar and time left. | None | Playlist and song names unless made up |
-
 ## Checklist before committing
 
 - [ ] Every file is in `docs/site/assets/guide/` with the exact name above.

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ferry home page video</title>
+<style>
+  @font-face { font-family: "Figtree"; src: url("../../../assets/fonts/Figtree-SemiBold.ttf"); font-weight: 600; }
+  html, body { margin: 0; padding: 0; width: 1100px; height: 760px; overflow: hidden; background: #1E1B18; }
+  #stage { position: relative; width: 1100px; height: 760px; overflow: hidden; background: #1E1B18; }
+  .glow { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; will-change: transform; }
+  #g1 { width: 620px; height: 620px; background: #FF6B4A; left: 640px; top: -220px; }
+  #g2 { width: 560px; height: 560px; background: #F6EFE8; opacity: .16; left: -200px; top: 380px; }
+  #g3 { width: 420px; height: 420px; background: #D9462A; opacity: .35; left: 300px; top: 560px; }
+  /* The world is moved and scaled as one piece: the camera. */
+  #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+  #win { position: absolute; left: 0; top: 0; width: 1100px; border-radius: 9px; overflow: hidden; background: #FCF8F4;
+         box-shadow: 0 40px 90px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.10); }
+  #bar { height: 32px; background: #F3EEE9; display: flex; align-items: center; justify-content: space-between;
+         font: 600 12px/1 "Segoe UI", "Figtree", system-ui, sans-serif; color: #1E1B18; }
+  #bar .title { display: flex; align-items: center; gap: 8px; padding-left: 10px; }
+  #bar img { width: 16px; height: 16px; }
+  #bar .btns { display: flex; height: 100%; }
+  #bar .btns span { width: 46px; display: flex; align-items: center; justify-content: center; }
+  #bar svg { width: 10px; height: 10px; stroke: #1E1B18; stroke-width: 1; fill: none; }
+  #content { position: relative; width: 1100px; height: 760px; background: #FCF8F4; }
+  #content img.frame { position: absolute; left: 0; top: 0; width: 1100px; height: 760px; opacity: 0; }
+  #cursor { z-index: 10; position: absolute; left: 0; top: 0; width: 26px; height: 32px; pointer-events: none; opacity: 0;
+            filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); transform-origin: 0 0; }
+  .ripple { z-index: 9; position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%;
+            border: 3px solid #FF6B4A; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="glow" id="g1"></div><div class="glow" id="g2"></div><div class="glow" id="g3"></div>
+  <div id="world">
+    <div id="win">
+      <div id="bar">
+        <div class="title"><img src="../../../assets/icons/app-icon-32.png" alt=""><span>Ferry</span></div>
+        <div class="btns">
+          <span><svg viewBox="0 0 10 10"><path d="M0 5h10"/></svg></span>
+          <span><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9"/></svg></span>
+          <span><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10"/></svg></span>
+        </div>
+      </div>
+      <div id="content">
+        <div id="frames"></div>
+        <div id="ripples"></div>
+        <svg id="cursor" viewBox="0 0 13 20"><path d="M.8.8v15.2l3.6-3.4 2.6 6 2.3-1-2.6-5.9H12z" fill="#fff" stroke="#1E1B18" stroke-width="1.1" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const W = 1100, H = 760, BAR = 32;
+const DURATION = 24;
+const WIN = { x: 0, y: 0 };                       // window origin in the world (the camera does the framing)
+
+// ---- what is on screen -------------------------------------------------------------
+// Real pictures of the app. Each switch cross-fades over `fade` seconds.
+const MOVE_FRAMES = Array.from({ length: 24 }, (_, i) => "move" + String(i).padStart(2, "0"));
+const SWITCHES = [
+  { t: 0,    frame: "connect" },
+  { t: 3.45, frame: "spotify", fade: .08 },
+  { t: 6.10, frame: "both",    fade: .08 },
+  { t: 8.60, frame: "choose0", fade: .38 },
+  { t: 10.15, frame: "choose1", fade: .08 },
+  { t: 11.25, frame: "choose2", fade: .08 },
+  { t: 12.35, frame: "choose3", fade: .08 },
+  { t: 14.60, frame: "move00",  fade: .40 },
+  // the app updates in small steps: each picture replaces the last almost at once, so numbers never blur together
+  ...MOVE_FRAMES.slice(1).map((f, i) => ({ t: 15.30 + i * 0.25, frame: f, fade: .06 })),
+  { t: 21.60, frame: "done",    fade: .55 },
+  { t: 23.30, frame: "connect", fade: .65 },
+];
+
+// ---- the camera: where it looks (app pixels) and how close (1 = one app pixel per screen pixel) ----
+const CAMERA = [
+  { t: 0.0,  x: 550, y: 380, z: .88 },
+  { t: 1.2,  x: 550, y: 380, z: .92 },
+  { t: 2.7,  x: 640, y: 262, z: 1.55 },
+  { t: 3.9,  x: 640, y: 262, z: 1.55 },
+  { t: 5.3,  x: 640, y: 332, z: 1.60 },
+  { t: 6.5,  x: 640, y: 332, z: 1.60 },
+  { t: 7.9,  x: 650, y: 560, z: 1.15 },
+  { t: 8.9,  x: 650, y: 560, z: 1.15 },
+  { t: 9.9,  x: 550, y: 505, z: 1.50 },
+  { t: 12.8, x: 550, y: 520, z: 1.50 },
+  { t: 14.1, x: 690, y: 640, z: 1.70 },
+  { t: 14.9, x: 690, y: 640, z: 1.70 },
+  { t: 16.2, x: 550, y: 300, z: 1.65 },
+  { t: 18.2, x: 550, y: 330, z: 1.80 },
+  { t: 20.6, x: 550, y: 470, z: 1.45 },
+  { t: 21.9, x: 550, y: 300, z: 1.35 },
+  { t: 23.0, x: 550, y: 380, z: 1.00 },
+  { t: 24.0, x: 550, y: 380, z: .88 },
+];
+
+// ---- the pointer (app pixels) and the clicks ----------------------------------------
+const CURSOR = [
+  { t: 0.0,  x: 880, y: 650, o: 1 },
+  { t: 1.3,  x: 880, y: 650, o: 1 },
+  { t: 3.0,  x: 775, y: 257, o: 1 },
+  { t: 3.9,  x: 775, y: 257, o: 1 },
+  { t: 5.7,  x: 751, y: 362, o: 1 },
+  { t: 6.4,  x: 751, y: 362, o: 1 },
+  { t: 8.2,  x: 757, y: 721, o: 1 },
+  { t: 8.9,  x: 757, y: 721, o: 1 },
+  { t: 9.9,  x: 520, y: 455, o: 1 },
+  { t: 11.0, x: 540, y: 512, o: 1 },
+  { t: 12.0, x: 530, y: 569, o: 1 },
+  { t: 12.6, x: 530, y: 569, o: 1 },
+  { t: 14.3, x: 765, y: 720, o: 1 },
+  { t: 14.9, x: 765, y: 720, o: 1 },
+  { t: 15.9, x: 930, y: 560, o: 0 },
+  { t: 23.0, x: 930, y: 560, o: 0 },
+  { t: 23.4, x: 880, y: 650, o: 0 },
+  { t: 24.0, x: 880, y: 650, o: 1 },
+];
+const CLICKS = [3.35, 6.0, 8.5, 10.1, 11.2, 12.3, 14.5];
+
+// ---- helpers -------------------------------------------------------------------------
+const ease = (u) => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;      // slow in, slow out
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+function track(keys, t, props) {
+  if (t <= keys[0].t) return { ...keys[0] };
+  for (let i = 1; i < keys.length; i++) {
+    if (t <= keys[i].t) {
+      const a = keys[i - 1], b = keys[i], u = ease((t - a.t) / (b.t - a.t));
+      const out = {};
+      props.forEach((p) => { out[p] = a[p] + (b[p] - a[p]) * u; });
+      return out;
+    }
+  }
+  return { ...keys[keys.length - 1] };
+}
+
+const framesEl = document.getElementById("frames");
+const imgs = {};
+[...new Set(SWITCHES.map((s) => s.frame))].forEach((name) => {
+  const im = document.createElement("img");
+  im.className = "frame"; im.src = "frames/" + name + ".png"; im.alt = "";
+  framesEl.appendChild(im); imgs[name] = im;
+});
+const rippleEls = CLICKS.map(() => {
+  const d = document.createElement("div"); d.className = "ripple"; document.getElementById("ripples").appendChild(d); return d;
+});
+const cursor = document.getElementById("cursor");
+const world = document.getElementById("world");
+const g1 = document.getElementById("g1"), g2 = document.getElementById("g2"), g3 = document.getElementById("g3");
+
+window.ready = Promise.all(Object.values(imgs).map((im) => im.decode().catch(() => {})));
+
+window.render = function (t) {
+  // pictures: the latest switch fades in over the one before it
+  let k = 0;
+  SWITCHES.forEach((s, i) => { if (s.t <= t) k = i; });
+  const cur = SWITCHES[k], prev = SWITCHES[Math.max(0, k - 1)];
+  const f = cur.fade ? clamp((t - cur.t) / cur.fade, 0, 1) : 1;
+  Object.values(imgs).forEach((im) => { im.style.opacity = 0; im.style.zIndex = 0; });
+  imgs[prev.frame].style.zIndex = 1; imgs[cur.frame].style.zIndex = 2;      // the new picture fades in on top
+  imgs[prev.frame].style.opacity = 1 - f > 0 ? 1 : 0;
+  imgs[cur.frame].style.opacity = f < 1 && prev.frame !== cur.frame ? ease(f) : 1;
+  if (prev.frame === cur.frame) imgs[cur.frame].style.opacity = 1;
+
+  // camera
+  const cam = track(CAMERA, t, ["x", "y", "z"]);
+  const wx = WIN.x + cam.x, wy = WIN.y + BAR + cam.y;                         // the focus point in the world
+  world.style.transform = `translate(${W / 2 - cam.z * wx}px, ${H / 2 - cam.z * wy}px) scale(${cam.z})`;
+
+  // pointer: a small arc between targets, kept readable when the camera is close
+  const c = track(CURSOR, t, ["x", "y", "o"]);
+  const prevKey = CURSOR.filter((q) => q.t <= t).pop() || CURSOR[0];
+  const nextKey = CURSOR.find((q) => q.t > t) || CURSOR[CURSOR.length - 1];
+  const dx = nextKey.x - prevKey.x, dy = nextKey.y - prevKey.y;
+  const span = Math.max(.001, nextKey.t - prevKey.t), u = clamp((t - prevKey.t) / span, 0, 1);
+  const arc = Math.sin(u * Math.PI) * Math.min(40, Math.hypot(dx, dy) * .12);
+  const len = Math.hypot(dx, dy) || 1;
+  const cx = c.x + (-dy / len) * arc, cy = c.y + (dx / len) * arc;
+  const press = CLICKS.some((ct) => t >= ct && t < ct + .14) ? .86 : 1;        // a little dip on click
+  cursor.style.opacity = clamp(c.o, 0, 1);
+  cursor.style.transform = `translate(${cx}px, ${cy}px) scale(${press * 1.25 / Math.pow(cam.z, .55)})`;
+
+  // click rings
+  CLICKS.forEach((ct, i) => {
+    const r = rippleEls[i], p = (t - ct) / .55;
+    if (p < 0 || p > 1) { r.style.opacity = 0; return; }
+    const at = track(CURSOR, ct, ["x", "y"]);
+    r.style.left = at.x + "px"; r.style.top = at.y + "px";
+    r.style.opacity = (1 - p) * .9;
+    r.style.transform = `scale(${1 + p * 3.2})`;
+    r.style.borderWidth = Math.max(1.5, 3.5 * (1 - p)) + "px";
+  });
+
+  // background glows drift slowly (they loop with the video)
+  const a = (t / DURATION) * Math.PI * 2;
+  g1.style.transform = `translate(${Math.sin(a) * 60}px, ${Math.cos(a) * 40}px)`;
+  g2.style.transform = `translate(${Math.cos(a) * 70}px, ${Math.sin(a) * 50}px)`;
+  g3.style.transform = `translate(${Math.sin(a + 2) * 80}px, ${Math.cos(a + 1) * 30}px)`;
+};
+window.render(0);
+</script>
+</body>
+</html>

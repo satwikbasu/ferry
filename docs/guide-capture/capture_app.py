@@ -50,11 +50,105 @@ SAMPLE_MISSING = [
     ("Blue Hour Bus", "Mara Ellison"), ("Lantern Street", "Ines Varga"),
 ]
 SAMPLE_CLIENT_ID = "0123456789abcdef0123456789abcdef"   # not a real Client ID
+# Made-up song titles shown on the "moving" screen.
+SAMPLE_SONGS = [
+    "Paper Boats", "Harbour Lights", "Slow Tide", "Neon Orchard", "Quiet Engines", "Winter Sun",
+    "Coastal Drive", "Marigold", "Night Bus Home", "Open Window", "Static Garden", "Long Way Round",
+    "Pocket Compass", "Velvet Hour", "Cinder and Sky", "Loose Change", "Afterglow Avenue", "Tin Roof",
+    "Highway Hymn", "Second Wind", "Salt and Lime", "Daybreak Parade", "Backroom Blues", "Feather Weight",
+]
 
 
 # ----------------------------------------------------------------------------
 # Inside the app process
 # ----------------------------------------------------------------------------
+
+def _serve_moving(page, st) -> None:
+    """The 'Moving your music' screen, fed by a stand-in migration whose progress (0 to 1) is
+    read from the file named in FERRY_SHOT_PROGRESS_FILE, so a driver can step through it."""
+    import threading
+    from src.ui.screens.migration_progress_screen import MigrationProgressScreen
+
+    plist = [("j1", "Road trip 2024", 212), ("j2", "Sunday morning", 87), ("j3", "Gym mix", 143)]
+    total = sum(n for _, _, n in plist)
+    matched_share = 430 / 442
+    path = os.environ["FERRY_SHOT_PROGRESS_FILE"]
+
+    def progress() -> float:
+        try:
+            return min(1.0, max(0.0, float(Path(path).read_text().strip())))
+        except (OSError, ValueError):
+            return 0.0
+
+    def jobs():
+        done = int(progress() * total)
+        out, start, running_set = [], 0, False
+        for jid, name, n in plist:
+            got = max(0, min(n, done - start))
+            start += n
+            if got >= n:
+                status = "completed"
+            elif not running_set:
+                status, running_set = "in_progress", True      # the first unfinished playlist is moving
+            else:
+                status = "queued"
+            m = round(got * matched_share)
+            out.append({"job_id": jid, "playlist_id": jid, "playlist_name": name, "status": status,
+                        "processed_tracks": got, "total_tracks": n, "matched_tracks": m,
+                        "failed_tracks": got - m, "youtube_playlist_ids": ["x"] if status == "completed" else [],
+                        "error_message": None})
+        return out
+
+    class StandIn:
+        """The few engine calls the screen makes. Everything else is not needed here."""
+        def get_active_job_ids(self): return [j[0] for j in plist]
+        def get_last_unreadable(self): return []
+        def get_migration_status(self): return {"is_paused": False, "throttle": {}}
+        def pause_migrations(self): pass
+        def resume_migrations(self): pass
+        def get_batch_progress(self, ids):
+            js = jobs()
+            n = lambda k, v: sum(1 for j in js if j["status"] == v)  # noqa: E731
+            return {"total_jobs": 3, "completed_jobs": n("x", "completed"), "failed_jobs": 0,
+                    "in_progress_jobs": n("x", "in_progress"), "queued_jobs": n("x", "queued"),
+                    "paused_auth_jobs": 0, "processed_tracks": sum(j["processed_tracks"] for j in js),
+                    "total_tracks": total, "matched_tracks": sum(j["matched_tracks"] for j in js),
+                    "failed_tracks": sum(j["failed_tracks"] for j in js), "playlists_created": 0,
+                    "all_done": False, "auth_required": False, "throttle": {}, "offline": False, "jobs": js}
+
+    MigrationProgressScreen.POLL_INTERVAL_SECONDS = 0.25
+    st.update({"spotify_client": object(), "youtube_client": object(), "cache_manager": object(),
+               "resume_job_ids": [j[0] for j in plist], "migration_manager": StandIn(),
+               "selected_playlists": [{"name": n, "tracks_count": c} for _, n, c in plist]})
+    screen = MigrationProgressScreen(page, st)
+    screen.resumed = False          # the stand-in reuses the resume path only to skip the real engine
+
+    def estimate() -> str:
+        # The screen's own wording, at a believable pace of about one song a second.
+        if screen.processed_tracks < 25:
+            return "Working out how long this will take…"
+        return screen.format_eta(max(0, total - screen.processed_tracks) / 1.1)
+    screen.calculate_estimated_time = estimate
+    screen.show(show_back=False, progress_text="Step 3 of 5")
+
+    def feed():
+        """The 'right now' line comes from the engine's per-song callback."""
+        i = 0
+        while True:
+            time.sleep(0.2)
+            done = int(progress() * total)
+            left, cur = done, plist[0]
+            for entry in plist:
+                cur = entry
+                if left < entry[2]:
+                    break
+                left -= entry[2]
+            if done:
+                screen.on_progress_update(cur[1], min(left, cur[2]), cur[2],
+                                          SAMPLE_SONGS[(done + i) % len(SAMPLE_SONGS)])
+            i += 1
+    threading.Thread(target=feed, daemon=True).start()
+
 
 def serve(state: str, port: int) -> None:
     sys.path.insert(0, str(REPO))
@@ -95,6 +189,10 @@ def serve(state: str, port: int) -> None:
 
         if state in ("connect",):
             pass
+        elif state == "spotify-connected":
+            w._update_card_state(True, True, "Alex")
+        elif state == "moving":
+            _serve_moving(page, st)
         elif state.startswith("wizard-"):
             step = state.split("-")[1].upper()
             w._open_wizard("A0")
@@ -180,6 +278,10 @@ def shoot(shot: dict, out_dir: Path, theme: str, keep_log: Path) -> bool:
     home = Path(tempfile.mkdtemp(prefix="ferry-shot-home-"))
     env = dict(os.environ, HOME=str(home), USERPROFILE=str(home), BROWSER="/bin/true",
                FERRY_SHOT_THEME=theme, PYTHON_KEYRING_BACKEND="keyring.backends.null.Keyring")
+    if shot["state"] == "moving":
+        progress_file = home / "progress.txt"
+        progress_file.write_text(str(shot.get("progress", 0.42)))
+        env["FERRY_SHOT_PROGRESS_FILE"] = str(progress_file)
     log = open(keep_log, "w")
     proc = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--serve",
                              shot["state"], str(port)], env=env, stdout=log, stderr=log)
@@ -197,6 +299,8 @@ def shoot(shot: dict, out_dir: Path, theme: str, keep_log: Path) -> bool:
                             color_scheme=theme)
             pg.goto(f"http://127.0.0.1:{port}")
             time.sleep(shot.get("wait", 9))
+            if shot["state"] == "moving":
+                time.sleep(2.5)        # a few polls, so the numbers and the "right now" line are filled in
             marks = []
             if shot.get("mark") or shot.get("click"):
                 # Turn on Flutter's accessibility tree so buttons become findable.

@@ -71,3 +71,17 @@ Client ID.
 - Edge keeps **Developer mode** at the bottom of the left sidebar, and
   **Load unpacked** appears top right of the page once it is on.
 - Chrome marks unpacked extensions with a small badge on their icon. Normal.
+
+## The app screenshots and the home page video
+
+The app pictures run the real app in Flet's web mode. Flet 0.28 needs FastAPI 0.110 or older
+(`pip install "fastapi==0.110.3"`); newer releases make the web server fail to start. The desktop
+app is not affected.
+
+- `capture_app.py` takes one picture per app screen. The "moving" screen uses a stand-in migration
+  with made-up songs.
+- `hero/capture_frames.py` takes the pictures of the real window that the home page video uses
+  (connecting both accounts, picking playlists with real clicks, a migration moving along, the
+  results). `hero/render.py` then plays them in `hero/hero.html` (a camera that zooms and moves, a
+  pointer, click rings) frame by frame and writes `hero.webm`, `hero.mp4` and `hero.poster.jpg`
+  into `docs/site/assets/guide/`.
