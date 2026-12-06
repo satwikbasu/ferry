@@ -71,6 +71,7 @@
         <p>Click <b>Run anyway</b>.</p>
         <figure><img width="1600" height="1000" src="assets/guide/win-03-run-anyway.png" alt="The Windows protected your PC box after clicking More info. The Run anyway button at the bottom is circled." loading="lazy" decoding="async"></figure>
         <p class="tip">Windows shows this box for new apps that it doesn't know yet. Ferry is not signed with a paid certificate yet. The code is public, so anyone can check what it does.</p>
+        <p class="tip">Does Windows say <b>Smart App Control blocked an app that may be unsafe</b> instead, with no Run anyway button? <a href="#blocked">Follow the steps below</a>.</p>
       </li>
       <li class="step">
         <p>In the Ferry Setup window, click <b>Next</b>, then <b>Install</b>.</p>
@@ -86,6 +87,23 @@
         <figure><img width="1600" height="1000" src="assets/guide/win-06-start-menu.png" alt="The Windows Start menu with Ferry in the list of apps." loading="lazy" decoding="async"></figure>
       </li>
     </ol>
+      <div class="note" id="blocked">
+        <h2>Windows says it blocked Ferry?</h2>
+        <p>Ferry is free and open source, and it isn't signed with a paid certificate yet. Because of that, Windows may not recognise it. Depending on your computer, you'll see one of two messages.</p>
+        <h3>1. "Windows protected your PC"</h3>
+        <p>This is the blue box from step 3. It says <i>Microsoft Defender SmartScreen prevented an unrecognized app from starting.</i> Click <b>More info</b>, then <b>Run anyway</b>.</p>
+        <h3>2. "Smart App Control blocked an app that may be unsafe"</h3>
+        <p>This box says <i>We blocked</i> the Ferry setup file <i>because we could not verify its publisher to confirm it was safe to run.</i> It only has two buttons, <b>Okay</b> and <b>Get apps from the Store</b>, so you can't go on from there. Turn Smart App Control off, then open the installer again:</p>
+        <ol>
+          <li>Press the <b>Windows</b> key, type <b>Windows Security</b>, and press <b>Enter</b>.</li>
+          <li>Click <b>App &amp; browser control</b>.</li>
+          <li>Under <b>Smart App Control</b>, click <b>Smart App Control settings</b>.</li>
+          <li>Choose <b>Off</b>. If Windows asks you to confirm, confirm.</li>
+          <li>Open the Ferry setup file again and follow the steps above.</li>
+        </ol>
+        <p>Keep it off while you use Ferry, because Smart App Control checks a program every time it starts. On some versions of Windows 11, Smart App Control can't be switched back on once it is off, unless you reset Windows. Only do this if you are happy with that.</p>
+        <p>You may see <b>Check apps and files</b> on the <b>Reputation-based protection</b> page with the words <i>This setting is managed by Smart App Control</i>. If so, leave it alone. Smart App Control is the one to change.</p>
+      </div>
       <div class="note">
         <h2>Where it goes</h2>
         <p>Ferry installs into your own user folder (<code>%LOCALAPPDATA%\Programs\Ferry</code>). To remove it later, see

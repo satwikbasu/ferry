@@ -200,6 +200,8 @@ figcaption { font-size: .92rem; color: var(--muted); margin-top: .5rem; }
 .note h2, .note h3 { margin-top: 0; font-size: 1.15rem; }
 .note > :last-child { margin-bottom: 0; }
 .note ul { padding-left: 1.2rem; margin: .4rem 0 0; }
+.note ol { padding-left: 1.4rem; margin: .4rem 0 .8rem; }
+.note h3 { font-size: 1rem; margin: 1rem 0 .3rem; }
 .note li { margin-bottom: .35rem; }
 
 .next {
