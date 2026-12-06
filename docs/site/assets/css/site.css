@@ -278,7 +278,7 @@ figcaption { font-size: .92rem; color: var(--muted); margin-top: .5rem; }
 }
 
 /* Numbers banner on the home page: visitors, downloads, last update. */
-.stats { --stats-bg: #1E1B18; --stats-text: #F6EFE8; --stats-muted: #C9BDB1; --stats-accent: #FF8A6E; --stats-rule: rgba(246, 239, 232, .16); margin-top: 1.4rem; }
+.stats { --stats-bg: #1E1B18; --stats-text: #F6EFE8; --stats-muted: #C9BDB1; --stats-accent: #FF8A6E; --stats-rule: rgba(246, 239, 232, .16); margin-top: 3rem; }
 @media (prefers-color-scheme: dark) { .stats { --stats-bg: #27231F; } .stats dl { border: 1px solid var(--line); } }
 .stats dl {
   margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
