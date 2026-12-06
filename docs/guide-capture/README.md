@@ -8,7 +8,11 @@ file names listed in `shots.yaml` (the site refers to those names).
 |---|---|---|
 | Browser extension pages (Chrome, Edge, Brave) | The vendors' own stable builds in a container, real window on an Xvfb screen, 1280 x 800 at scale 2 | `run.sh` (runs `capture_browsers.py`) |
 | The Ferry app | The real app in Flet's web mode, throwaway home folder, sample data | `capture_app.py` |
-| Windows installer, SmartScreen, folder picker, tray, Spotify dashboard | By hand | `MANUAL_SHOTS.md` |
+| Windows download, installer, Start menu, folder picker, uninstall | Scripted on a real Windows PC (no admin rights), personal details checked and blurred | `windows/` (see its README) |
+| Spotify "Create app" pictures and clip | Scripted in a Chrome the person signs in to themselves | `spotify/` |
+| Linux install picture and clip | Ubuntu 24.04 container with GNOME Terminal running the real install command | `linux/` |
+| Home page video and the README demo | The real app window with a camera moving between stages; the README copy is a smaller animated GIF | `hero/`, `../readme/make_demo_gif.py` |
+| The blue SmartScreen box | By hand (it needs a system setting changed first) | `MANUAL_SHOTS.md` |
 | Rings and numbers on hand-taken shots | Same drawing code as the scripts | `annotate_manual.py` |
 | Screen recordings into small web clips | ffmpeg | `encode_clip.sh` |
 | Stand-ins for pictures not taken yet | Pillow | `placeholders.py` |

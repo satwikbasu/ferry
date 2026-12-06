@@ -1,0 +1,28 @@
+# Keeps the build and test tooling current. Flet stays on the 0.28 line (see CONTRIBUTING.md),
+# so only its patch releases are proposed.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "ci"
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: "flet*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+    commit-message:
+      prefix: "deps"
+  - package-ecosystem: pip
+    directory: "/packaging"
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: "flet*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+    commit-message:
+      prefix: "build"

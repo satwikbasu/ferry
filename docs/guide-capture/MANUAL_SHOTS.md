@@ -65,9 +65,8 @@ open the page by hand, see what changed, and adjust the selectors and the guide'
 ## Linux: scripted
 
 `docs/guide-capture/linux/` builds an Ubuntu 24.04 container with GNOME Terminal, types the real
-install command, and `finish.py` makes the picture and the clip. Until the first normal release
-exists, the container points "latest release" at the newest test build (see `curl-stage`); run it
-again after the release (with `FERRY_STAGE_TAG=none`) so the files come from the real release.
+install command, and `finish.py` makes the picture and the clip. It installs the newest normal
+release; for a new version that is still a test build, set `FERRY_STAGE_TAG` (see `curl-stage`).
 
 ## Checklist before committing
 
