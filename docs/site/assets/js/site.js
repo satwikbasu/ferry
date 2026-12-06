@@ -4,7 +4,7 @@
 
   /* ---- Visit counter (GoatCounter: no cookies, no personal data) -------- */
   // The counter's site code. Empty until the counter exists; keep it equal to "goatcounter" in .github/site-stats.json.
-  var GOATCOUNTER = "";
+  var GOATCOUNTER = "satwikbasu";
   var nav = window.navigator || {};
   var optedOut = nav.doNotTrack === "1" || window.doNotTrack === "1" || nav.msDoNotTrack === "1" || nav.globalPrivacyControl === true;
   if (GOATCOUNTER && !optedOut) {
