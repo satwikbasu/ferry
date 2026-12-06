@@ -8,7 +8,7 @@
 # (The tray icon is not captured: Ferry only shows it while a migration is running.)
 # Afterwards run:  python docs/guide-capture/windows/finish.py --clips
 param(
-    [string]$Tag = 'v0.9.0-rc2',
+    [string]$Tag = 'v0.9.0',
     [string[]]$Only = @(),
     [switch]$DryRun
 )

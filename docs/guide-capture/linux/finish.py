@@ -4,7 +4,7 @@
     python docs/guide-capture/linux/finish.py "$OUT"
 
 Writes docs/site/assets/guide/linux-01-terminal.png and linux-install.webm / .mp4 / .poster.jpg.
-The clip keeps the typing at normal speed and plays the download three times faster.
+The clip keeps the typing at normal speed and speeds the download up to a few seconds.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from annotate import Mark, Style, annotate  # noqa: E402
 GUIDE = HERE.parents[1] / "site" / "assets" / "guide"
 CROP = (86, 56, 1024, 656)             # x, y, width, height: the terminal window and a little around it
 COMMAND_BOX = (152, 28, 620, 24)       # the typed command, in the cropped picture
-SPEED_UP = 3.0
+DOWNLOAD_SECONDS = 5.0                # however long the download took, it plays for about this long
 
 
 def main(out: Path) -> None:
@@ -43,9 +43,10 @@ def main(out: Path) -> None:
     lead = 1.5                                    # the recording began this long before the typing
     a_end = lead + (t["T1"] - t["T0"]) + 1.5      # typing and the first lines, at normal speed
     b_end = lead + (t["T2"] - t["T0"])            # the download, faster
+    speed = max(1.0, (b_end - a_end) / DOWNLOAD_SECONDS)
     vf = (f"crop={w}:{h}:{x}:{y},split=3[a][b][c];"
           f"[a]trim=0:{a_end:.2f},setpts=PTS-STARTPTS[a1];"
-          f"[b]trim={a_end:.2f}:{b_end:.2f},setpts=(PTS-STARTPTS)/{SPEED_UP}[b1];"
+          f"[b]trim={a_end:.2f}:{b_end:.2f},setpts=(PTS-STARTPTS)/{speed:.3f}[b1];"
           f"[c]trim={b_end:.2f},setpts=PTS-STARTPTS[c1];"
           f"[a1][b1][c1]concat=n=3:v=1:a=0,tpad=stop_mode=clone:stop_duration=1.5,format=yuv420p[v]")
     base = [ff, "-loglevel", "error", "-y", "-i", str(out / "raw.mp4"), "-filter_complex", vf, "-map", "[v]", "-an", "-r", "30"]

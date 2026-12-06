@@ -1,10 +1,12 @@
-# win-01-download: Edge (fresh profile) downloads the real installer from the GitHub release,
+# win-01-download: Edge (fresh profile) opens the website's install page and clicks its download button,
 # so the file carries the real Mark of the Web, then shows the downloads panel.
 # The installer is left in -DownloadDir for the next shots; the SHA256 is checked against
 # the release's SHA256SUMS.
 param(
-    [string]$Tag = 'v0.9.0-rc2',
+    [string]$Tag = 'v0.9.0',
     [string]$Repo = 'satwikbasu/ferry',
+    [string]$Page = 'https://satwikbasu.github.io/ferry/install-windows.html',
+    [string]$LinkText = 'Download Ferry for Windows',
     [string]$RawDir = (Join-Path $env:TEMP 'ferry-capture\raw'),
     [string]$WorkDir = (Join-Path $env:TEMP 'ferry-capture\win-01')
 )
@@ -12,10 +14,10 @@ param(
 . "$PSScriptRoot\..\lib\CleanDesktop.ps1"
 . "$PSScriptRoot\..\lib\Browser.ps1"
 
-$version = ($Tag -replace '^v', '') -replace '-.*$', ''
-$file = "Ferry-Setup-$version-x64.exe"
-$page = "https://github.com/$Repo/releases/tag/$Tag"
-$assetUrl = "https://github.com/$Repo/releases/download/$Tag/$file"
+# The button on the page downloads the newest release under a name without the version.
+$file = 'Ferry-Setup-x64.exe'
+$page = $Page
+$assetUrl = "https://github.com/$Repo/releases/latest/download/$file"
 $dl = Join-Path $WorkDir 'dl'
 $profile = Join-Path $WorkDir 'profile'
 $proc = $null
@@ -33,12 +35,12 @@ Invoke-WithCleanDesktop {
         Save-OwnInput
 
         # Click the asset link on the page if the page exposes it, else go to its address.
-        $link = Find-BrowserControl $profile @{ NameLike = [regex]::Escape($file); Type = 'Hyperlink' } -TimeoutSec 8
-        if ($link) { Write-Step 'clicking the asset link'; Invoke-Control $link | Out-Null }
+        $link = Find-BrowserControl $profile @{ NameLike = [regex]::Escape($LinkText); Type = 'Hyperlink' } -TimeoutSec 8
+        if ($link) { Write-Step "clicking '$LinkText'"; Invoke-Control $link | Out-Null }
         else {
-            Write-Step 'asset link not found on the page; opening its address'
+            Write-Step 'the download button was not found on the page; opening its address'
             # A new tab, so the release page stays in the tab behind the downloads panel.
-            $tab = Find-BrowserControl $profile @{ NameLike = 'Release Ferry'; Type = 'TabItem' } -TimeoutSec 5
+            $tab = Find-BrowserControl $profile @{ NameLike = 'Install Ferry'; Type = 'TabItem' } -TimeoutSec 5
             if ($tab) { Invoke-Control $tab | Out-Null }
             Send-Key @(0x11, 0x54); Start-Sleep -Milliseconds 800; Send-Text $assetUrl; Send-Key @(0x0D)
         }

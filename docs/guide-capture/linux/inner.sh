@@ -34,7 +34,7 @@ xdotool type --delay 45 "curl -fsSL https://satwikbasu.github.io/ferry/install.s
 sleep 0.8
 xdotool key Return
 T1=$(date +%s.%N)
-for i in $(seq 1 120); do [ -L "$HOME/.local/bin/ferry" ] && break; sleep 1; done
+for i in $(seq 1 420); do [ -L "$HOME/.local/bin/ferry" ] && break; sleep 1; done
 sleep 3.5
 T2=$(date +%s.%N)
 import -window root "$OUT/end.png"
