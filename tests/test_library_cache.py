@@ -475,3 +475,68 @@ def test_install_guide_copies_the_extension_folder_for_the_folder_picker():
     page.set_clipboard.assert_called_once_with(str(ei.EXTENSION_DIR))
     assert d.folder_copy_label.value == "Copied"
     assert "Paste the folder location" in ei.steps("edge")[2]
+
+
+def _shown(control):
+    """Controls a person can see: everything below a hidden control is hidden too."""
+    if getattr(control, "visible", True) is False:
+        return
+    yield control
+    for child in _children(control):
+        yield from _shown(child)
+
+
+def _children(control):
+    kids = []
+    for name in ("controls", "content", "actions"):
+        v = getattr(control, name, None)
+        if isinstance(v, (list, tuple)):
+            kids += [k for k in v if k is not None]
+        elif v is not None and name == "content" and not isinstance(v, str):
+            kids.append(v)
+    return kids
+
+
+def test_firefox_guide_shows_two_steps_and_an_add_button_and_never_opens_the_folder():
+    from src.ui import extension_install as ei
+    page = _page()
+    with patch.object(ei, "open_extension_folder") as folder:
+        d = ei.open_install_guide(page, "firefox")
+    folder.assert_not_called()                                    # nothing to load by hand
+    assert d.title.value == "Add the extension to Firefox"
+    nodes = list(_shown(d.content))
+    assert any(getattr(c, "data", None) == "firefox_button" and c.visible for c in nodes)
+    assert not any(getattr(c, "data", None) in ("copy_address", "folder_row") and c.visible for c in nodes)
+    texts = [getattr(c, "value", "") or "" for c in nodes]
+    assert any("Click Add to Firefox" in t for t in texts)
+    assert not any("Developer mode" in t for t in texts)
+    d.choose("chrome")                                            # switching back restores the Chromium steps
+    nodes = list(_shown(d.content))
+    assert any(getattr(c, "data", None) == "copy_address" and c.visible for c in nodes)
+    assert not any(getattr(c, "data", None) == "firefox_button" and c.visible for c in nodes)
+
+
+def test_add_to_firefox_opens_the_signed_file_and_reports_failure(tmp_path, monkeypatch):
+    from src.ui import extension_install as ei
+    addon = tmp_path / ei.FIREFOX_ADDON
+    assert ei.open_in_firefox(addon) is False                     # no file shipped yet
+    addon.write_bytes(b"PK")
+    monkeypatch.setattr(ei, "find_firefox", lambda: None)
+    assert ei.open_in_firefox(addon) is False                     # Firefox not installed
+    monkeypatch.setattr(ei, "find_firefox", lambda: "/usr/bin/firefox")
+    monkeypatch.setattr(ei, "_readable_copy", lambda p: p)
+    with patch.object(ei.subprocess, "Popen") as popen:
+        assert ei.open_in_firefox(addon) is True
+    popen.assert_called_once_with(["/usr/bin/firefox", str(addon)])
+
+
+def test_linux_copies_the_firefox_file_somewhere_a_snap_can_read(tmp_path, monkeypatch):
+    from src.ui import extension_install as ei
+    monkeypatch.setattr(ei.sys, "platform", "linux")
+    monkeypatch.setattr(ei.Path, "home", staticmethod(lambda: tmp_path))
+    (tmp_path / "Downloads").mkdir()
+    addon = tmp_path / ".local" / "share" / "ferry" / "extension" / ei.FIREFOX_ADDON
+    addon.parent.mkdir(parents=True)
+    addon.write_bytes(b"PK")
+    copy = ei._readable_copy(addon)
+    assert copy == tmp_path / "Downloads" / ei.FIREFOX_ADDON and copy.read_bytes() == b"PK"

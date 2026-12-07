@@ -62,7 +62,7 @@ def test_no_extension_shows_install_state_and_auto_advances(published, screen, h
     assert screen.youtube_error_kind == "no_extension"
     assert "browser extension" in screen.youtube_error_text.value
     labels = [b.text for b in screen.youtube_error_row.controls]
-    assert labels == ["Add to Chrome", "Add to Edge", "Add to Brave", "Check again"]
+    assert labels == ["Add to Chrome", "Add to Edge", "Add to Brave", "Add to Firefox", "Check again"]
     hub.connect_youtube.assert_not_called()
     hub.subscribe.assert_called_once()
 
@@ -255,19 +255,22 @@ def test_extension_has_no_token_input_or_localhost():
 
 def test_unpublished_extension_offers_the_install_guide_not_store_pages(screen, hub, monkeypatch):
     """Regression: 'Add to Chrome/Edge/Firefox' opened placeholder store pages. Until
-    the listings exist, Chrome/Edge open the Load unpacked guide; Firefox (only
-    temporary installs without a signed listing) is not offered."""
+    the listings exist, Chrome/Edge/Brave open the Load unpacked guide and Firefox opens its
+    signed-file guide."""
     from src.capture import constants
     monkeypatch.setattr(constants, "EXTENSION_PUBLISHED", False)
     screen.on_youtube_connect_click(None)
     labels = [b.text for b in screen.youtube_error_row.controls]
-    assert labels == ["Add to Chrome", "Add to Edge", "Add to Brave", "Check again"]
+    assert labels == ["Add to Chrome", "Add to Edge", "Add to Brave", "Add to Firefox", "Check again"]
     with patch("src.ui.extension_install.open_install_guide") as guide, \
          patch.object(screen, "_open_url") as opener:
         screen.youtube_error_row.controls[1].on_click(None)      # Add to Edge
     guide.assert_called_once_with(screen.page, "edge")
     opener.assert_not_called()                                    # no store page
     assert screen._yt_ext_waiting is True                         # still auto-detects
+    with patch("src.ui.extension_install.open_install_guide") as guide:
+        screen.youtube_error_row.controls[3].on_click(None)      # Add to Firefox
+    guide.assert_called_once_with(screen.page, "firefox")
     hub.subscribe.assert_called()
 
 

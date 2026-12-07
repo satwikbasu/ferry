@@ -55,9 +55,34 @@ jobs:
           echo "label=$tag" >> "$GITHUB_OUTPUT"
           echo "prerelease=$pre" >> "$GITHUB_OUTPUT"
 
+  firefox:
+    name: Firefox add-on (signed by Mozilla)
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      # Regular Firefox only installs add-ons Mozilla has signed. The same version is signed once;
+      # a later run for the same version (a test build, then the release) downloads that signed file again.
+      - name: Sign the add-on
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: python packaging/firefox/sign_xpi.py --out dist/ferry-connector.xpi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: firefox
+          path: dist/ferry-connector.xpi
+          if-no-files-found: error
+
   windows:
     name: Windows installer
-    needs: check
+    needs: [check, firefox]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -65,6 +90,11 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: firefox
+          path: extension
 
       - name: Install dependencies
         run: python -m pip install -r requirements.txt -r packaging/requirements-build.txt
@@ -104,7 +134,7 @@ jobs:
 
   linux:
     name: Linux AppImage
-    needs: check
+    needs: [check, firefox]
     # Oldest supported runner: the bundle runs on systems with this glibc or newer.
     runs-on: ubuntu-22.04
     steps:
@@ -113,6 +143,11 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: firefox
+          path: extension
 
       - name: Install dependencies
         run: python -m pip install -r requirements.txt -r packaging/requirements-build.txt
@@ -136,7 +171,7 @@ jobs:
 
   publish:
     name: Publish release
-    needs: [check, windows, linux]
+    needs: [check, firefox, windows, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -172,6 +207,7 @@ jobs:
           **Windows:** download `Ferry-Setup-${{ needs.check.outputs.version }}-x64.exe` and run it.
           **Linux:** `curl -fsSL https://satwikbasu.github.io/ferry/install.sh | sh`
           (or download the `.AppImage`, make it executable and run it).
+          **Firefox:** Ferry's connection guide adds `ferry-connector.xpi` for you; it is also attached here.
           Check downloads against `SHA256SUMS`.
           EOF
 

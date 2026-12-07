@@ -36,7 +36,7 @@ UNPACKED_EXTENSION_ID = "bamfnfeochhdfijpkdkmbiddnndmhgif"
 CHROME_WEB_STORE_ID = "a" * 32  # PLACEHOLDER
 EDGE_ADDONS_ID = "b" * 32  # PLACEHOLDER
 
-# --- Firefox (deferred: kept compiling, not offered) -----------------------
+# --- Firefox (a file Mozilla has signed; not in a store) --------------------
 FIREFOX_GECKO_ID = "connector@ferry.satwikbasu"  # PLACEHOLDER until AMO
 
 CHROMIUM_ALLOWED_EXTENSION_IDS = (UNPACKED_EXTENSION_ID,)
@@ -54,6 +54,6 @@ NATIVE_HOSTS_DIR_NAME = "native_hosts"
 # False until the extension is listed in the stores. Meanwhile the app guides
 # a "Load unpacked" install of the extension/ folder (its manifest "key" pins
 # UNPACKED_EXTENSION_ID, which the native host allows), instead of
-# sending people to store pages that don't exist yet. Firefox is hidden: an
-# unsigned add-on only loads temporarily and is gone after a browser restart.
+# sending people to store pages that don't exist yet. Firefox installs a file
+# signed by Mozilla (packaging/firefox/sign_xpi.py) that the release build adds.
 EXTENSION_PUBLISHED = False

@@ -5,12 +5,12 @@ const $ = (id) => document.getElementById(id);
 const YT_MUSIC = "https://music.youtube.com/";
 
 const ICONS = {
-  check: '<path d="M9.55 17.6 4.4 12.45l1.4-1.4 3.75 3.75 8.65-8.65 1.4 1.4Z"/>',
-  link: '<path d="M11 17H7a5 5 0 0 1 0-10h4v2H7a3 3 0 0 0 0 6h4Zm-3-4v-2h8v2Zm5 4v-2h4a3 3 0 0 0 0-6h-4V7h4a5 5 0 0 1 0 10Z"/>',
-  app: '<path d="M4 20a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2Zm0-2h16V8H4Z"/>',
-  person: '<path d="M12 12a4 4 0 1 1 4-4 4 4 0 0 1-4 4Zm-8 8v-2.8a3 3 0 0 1 1.6-2.6A11.6 11.6 0 0 1 12 13a11.6 11.6 0 0 1 6.4 1.6 3 3 0 0 1 1.6 2.6V20Z"/>',
-  alert: '<path d="M1 21 12 2l11 19Zm10-3h2v-2h-2Zm0-4h2v-5h-2Z"/>',
-  spinner: '<path class="spinner" d="M12 2a10 10 0 1 0 10 10h-2.5A7.5 7.5 0 1 1 12 4.5Z"/>',
+  check: { d: "M9.55 17.6 4.4 12.45l1.4-1.4 3.75 3.75 8.65-8.65 1.4 1.4Z" },
+  link: { d: "M11 17H7a5 5 0 0 1 0-10h4v2H7a3 3 0 0 0 0 6h4Zm-3-4v-2h8v2Zm5 4v-2h4a3 3 0 0 0 0-6h-4V7h4a5 5 0 0 1 0 10Z" },
+  app: { d: "M4 20a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2Zm0-2h16V8H4Z" },
+  person: { d: "M12 12a4 4 0 1 1 4-4 4 4 0 0 1-4 4Zm-8 8v-2.8a3 3 0 0 1 1.6-2.6A11.6 11.6 0 0 1 12 13a11.6 11.6 0 0 1 6.4 1.6 3 3 0 0 1 1.6 2.6V20Z" },
+  alert: { d: "M1 21 12 2l11 19Zm10-3h2v-2h-2Zm0-4h2v-5h-2Z" },
+  spinner: { d: "M12 2a10 10 0 1 0 10 10h-2.5A7.5 7.5 0 1 1 12 4.5Z", cls: "spinner" },
 };
 
 // One entry per state the background worker reports. `primary`/`secondary`
@@ -84,10 +84,23 @@ function setButton(el, key) {
   el.disabled = false;
 }
 
+// The icon is drawn with DOM calls (not markup strings), so nothing is ever parsed as HTML.
+function setBadge(el, icon) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "currentColor");
+  const path = document.createElementNS(ns, "path");
+  path.setAttribute("d", icon.d);
+  if (icon.cls) path.setAttribute("class", icon.cls);
+  svg.appendChild(path);
+  el.replaceChildren(svg);
+}
+
 function render(s) {
   const d = describe(s || {});
   $("card").className = "card tone-" + d.tone;
-  $("badge").innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor">' + ICONS[d.icon] + "</svg>";
+  setBadge($("badge"), ICONS[d.icon]);
   $("title").textContent = d.title;
   setBody(d.body);
   setButton($("primary"), d.primary);

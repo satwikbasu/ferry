@@ -118,7 +118,7 @@ YOUTUBE_ERRORS = {
         "browser extension to borrow the login you already have. It only reads your "
         "YouTube Music sign-in (nothing else) and sends it straight to this "
         "app on your computer.",
-        ["add_chrome", "add_edge", "add_brave", "check_again"],
+        ["add_chrome", "add_edge", "add_brave", "add_firefox", "check_again"],
     ),
     "signed_out": (
         "You're not signed in to YouTube Music in your browser. "
@@ -834,8 +834,7 @@ class WelcomeScreen(BaseScreen):
 
     @staticmethod
     def _available_remedies(remedies):
-        """The supported browsers are Chrome, Edge and Brave (Firefox is
-        deferred), so only their buttons are ever offered."""
+        """The supported browsers are Chrome, Edge, Brave and Firefox."""
         return list(remedies)
 
     def _youtube_remedy_button(self, key: str) -> ft.Control:
@@ -848,6 +847,8 @@ class WelcomeScreen(BaseScreen):
             "add_edge": ("Add to Edge", add("edge", EDGE_STORE_URL)),
             # Brave installs from the Chrome Web Store.
             "add_brave": ("Add to Brave", add("brave", CHROME_STORE_URL)),
+            # Firefox gets a signed file from Ferry itself (no store listing).
+            "add_firefox": ("Add to Firefox", lambda e=None: self._on_install_guide("firefox")),
         }
         if key in browsers:
             label, handler = browsers[key]

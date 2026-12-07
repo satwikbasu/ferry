@@ -183,9 +183,9 @@ def test_extension_icons_are_the_app_icon(size):
     assert ours == (REPO / "assets" / "icons" / f"app-icon-{size}.png").read_bytes()
 
 
-def test_install_guide_offers_exactly_chrome_edge_and_brave():
+def test_install_guide_offers_chrome_edge_brave_and_firefox():
     from src.ui import extension_install as ei
-    assert list(ei.BROWSERS) == ["chrome", "edge", "brave"]
+    assert list(ei.BROWSERS) == ["chrome", "edge", "brave", "firefox"]
     assert ei.BROWSERS["brave"][1] == "brave://extensions"
     page = Mock()
     page.theme_mode = None

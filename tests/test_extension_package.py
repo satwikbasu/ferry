@@ -28,8 +28,7 @@ def test_popup_has_no_inline_script_or_remote_resources():
 
 def test_popup_never_puts_the_account_name_into_html():
     """The account name comes from a web page: it must go in as text only.
-    The single innerHTML use carries the popup's own constant icon markup."""
+    Nothing is assigned as markup: the icon is built with DOM calls."""
     js = (EXT / "popup.js").read_text(encoding="utf-8")
-    uses = [line for line in js.splitlines() if "innerHTML" in line]
-    assert len(uses) == 1 and "ICONS[d.icon]" in uses[0]
+    assert "innerHTML" not in js and "setBadge($(\"badge\"), ICONS[d.icon])" in js
     assert "textContent = p.strong" in js

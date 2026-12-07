@@ -231,3 +231,6 @@ yt_oauth*.json
 docs/guide-capture/hero/frames/
 # written while the site is built (.github/scripts/site_stats.py)
 docs/site/assets/stats.json
+
+# The signed Firefox add-on is built by the release workflow.
+extension/ferry-connector.xpi
