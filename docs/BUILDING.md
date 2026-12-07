@@ -231,7 +231,7 @@ registry code already knows the macOS native-messaging locations. Still to do: a
 ## The website's numbers
 
 The home page banner shows downloads, visitors and the last update. `.github/scripts/site_stats.py` writes them
-into `docs/site/assets/stats.json` while the site is built, and the site is rebuilt every hour, when a release is
+into `docs/site/assets/stats.json` while the site is built, and the site is rebuilt on a schedule (four times an hour; GitHub skips many scheduled runs), when a release is
 published, and when its files change.
 
 - **Downloads and last update** come from GitHub's public release data. `downloads_baseline` in
