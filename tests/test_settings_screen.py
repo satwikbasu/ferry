@@ -139,7 +139,7 @@ class TestBuild:
     def test_about_names_ferry_with_its_links_and_disclaimer(self, screen):
         from config import app_config
         text = all_text(screen.build())
-        for expected in ("Ferry", "Version 0.9.0", "GitHub", "Install guide", "Report a problem",
+        for expected in ("Ferry", "Version 0.9.1", "GitHub", "Install guide", "Report a problem",
                          app_config.CONTACT_EMAIL, "MIT License",
                          "Ferry is not affiliated with Spotify or YouTube. It uses YouTube "
                          "Music's unofficial web interface, so use it at your own risk."):

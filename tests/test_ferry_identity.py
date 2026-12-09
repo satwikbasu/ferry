@@ -22,7 +22,7 @@ EXT = REPO / "extension"
 
 def test_identity_constants():
     assert app_config.APP_NAME == "Ferry" and app_config.WINDOW_TITLE == "Ferry"
-    assert app_config.APP_ID == "ferry" and app_config.APP_VERSION == "0.9.0"
+    assert app_config.APP_ID == "ferry" and app_config.APP_VERSION == "0.9.1"
     assert app_config.DATA_DIR_NAME == ".ferry"
     assert app_config.LEGACY_DATA_DIR_NAME == ".playlist_migrator"
     assert app_config.APP_DATA_DIR == os.path.join(os.path.expanduser("~"), ".ferry")

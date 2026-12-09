@@ -3,11 +3,11 @@
 All notable changes to Ferry are listed here. Versions follow
 [Semantic Versioning](https://semver.org/); 0.x releases are public betas.
 
-## [Unreleased]
+## [0.9.1] - 2026-12-09
 
 ### Fixed
 
-- Switching the Appearance theme in Settings now updates in place without flashing the top of the page.
+- Switching the Appearance theme in Settings now updates in place without flashing the top of the page (#11, thanks @Joydeep2005Banik).
 
 ## [0.9.0] - 2026-12-06
 
