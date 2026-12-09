@@ -28,7 +28,7 @@ APP_NAME = "Ferry"
 APP_ID = "ferry"
 """Machine identifier: keystore service, tray id, log/lock names."""
 
-APP_VERSION = "0.9.0"
+APP_VERSION = "0.9.1"
 
 APP_TAGLINE = "Moves your Spotify playlists to YouTube Music, on your own computer."
 
