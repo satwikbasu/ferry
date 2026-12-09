@@ -411,6 +411,24 @@ class TestAppearance:
             screen.set_appearance("dark")
         show.assert_called_once()
 
+    def test_switching_theme_updates_controls_in_place(self, home, screen, page):
+        user_config.set(user_config.APPEARANCE_KEY, "light")
+        screen.show()
+        assert find_data(screen._root_column, "accounts").bgcolor == theme.TOKENS["color"]["light"]["surfaceContainerLow"]
+        assert find_data(screen._root_column, "appearance:dark").bgcolor is None
+
+        page.controls.clear.reset_mock()
+        page.update.reset_mock()
+        with patch.object(screen, "show") as show:
+            screen.set_appearance("dark")
+
+        show.assert_not_called()
+        page.controls.clear.assert_not_called()
+        page.update.assert_called_once()
+        assert find_data(screen._root_column, "accounts").bgcolor == theme.TOKENS["color"]["dark"]["surfaceContainerLow"]
+        assert find_data(screen._root_column, "appearance:light").bgcolor is None
+        assert find_data(screen._root_column, "appearance:dark").bgcolor is not None
+
     def test_colours_follow_the_mode(self, screen, page):
         light = theme.role_color(page, "surfaceContainerLow")
         screen.set_appearance("dark")
@@ -542,21 +560,59 @@ class TestStorage:
 
 
 class TestScrollKept:
-    def test_rerender_restores_the_scroll_offset(self, home, screen):
+    def test_rerender_keeps_the_scroll_column_in_place(self, home, screen):
         screen.show()
         col = screen._scroll_column
-        assert col.scroll == ft.ScrollMode.AUTO and col.on_scroll is not None
-        col.on_scroll(Mock(pixels=420.0))
-        with patch.object(ft.Column, "scroll_to") as scroll_to:
+        assert col.scroll == ft.ScrollMode.AUTO
+        with patch.object(ft.Column, "scroll_to") as scroll_to, \
+                patch.object(screen, "show") as show:
             screen._rerender()
-        assert screen._scroll_column is not col          # rebuilt
-        scroll_to.assert_called_with(offset=420.0, duration=0)
-
-    def test_no_scroll_call_when_at_the_top(self, home, screen):
-        screen.show()
-        with patch.object(ft.Column, "scroll_to") as scroll_to:
-            screen._rerender()
+        assert screen._scroll_column is col
+        show.assert_not_called()
         scroll_to.assert_not_called()
+
+    def test_theme_switch_keeps_scroll_container_uid_on_flet_page(self, home):
+        import asyncio
+        from flet.core.connection import Connection
+
+        class RecordingConnection(Connection):
+            def __init__(self):
+                super().__init__()
+                self.batches = []
+                self._next_id = 10
+
+            def send_commands(self, session_id, commands):
+                self.batches.append(commands)
+                results = []
+                for cmd in commands:
+                    if cmd.name == "add":
+                        ids = [str(self._next_id + i) for i in range(len(cmd.commands))]
+                        self._next_id += len(cmd.commands)
+                        results.append(" ".join(ids))
+                return Mock(results=results)
+
+        conn = RecordingConnection()
+        loop = asyncio.new_event_loop()
+        try:
+            real_page = ft.Page(conn, "settings-test", loop)
+            real_page._set_attr("platformBrightness", "light", False)
+            theme.apply(real_page, "light")
+            s = SettingsScreen(real_page, {"token_manager": None, "capture_hub": None, "cache_manager": None})
+            s.show()
+            scroll_uid = s._scroll_column._Control__uid
+            assert scroll_uid is not None
+
+            for mode in ("dark", "light", "system"):
+                conn.batches.clear()
+                s.set_appearance(mode)
+                assert len(conn.batches) == 1
+                assert s._scroll_column._Control__uid == scroll_uid
+                cmds = conn.batches[0]
+                assert any(c.name == "set" and c.attrs.get("thememode") == mode for c in cmds)
+                assert not any(c.name == "remove" and scroll_uid in c.values for c in cmds)
+                assert not any(c.name == "set" and "scroll_to" in str(c.attrs) for c in cmds)
+        finally:
+            loop.close()
 
 
 class TestSwitchColours:

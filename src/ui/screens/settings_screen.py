@@ -185,6 +185,10 @@ class SettingsScreen(BaseScreen):
         self._client_id_note: Optional[ft.Text] = None
         self._client_id_connect: Optional[ft.Control] = None
         self._client_id_value = ""
+        self._root_column: Optional[ft.Column] = None
+        self._body_container: Optional[ft.Container] = None
+        self._scroll_column: Optional[ft.Column] = None
+        self._sections_column: Optional[ft.Column] = None
 
     # ------------------------------------------------------------ entry / exit
 
@@ -212,26 +216,17 @@ class SettingsScreen(BaseScreen):
 
     def _rerender(self) -> None:
         """Rebuild this screen in place (theme or connection state changed),
-        keeping the scroll position."""
-        offset = getattr(self, "_scroll_offset", 0.0) or 0.0
-        self.show()
-        self._restore_scroll(offset)
-
-    def _on_body_scroll(self, e) -> None:
-        try:
-            self._scroll_offset = float(getattr(e, "pixels", 0.0) or 0.0)
-        except (TypeError, ValueError):
-            pass
-
-    def _restore_scroll(self, offset: float) -> None:
-        col = getattr(self, "_scroll_column", None)
-        if col is None or offset <= 0:
+        keeping the scroll container intact so the scroll position stays put."""
+        if self._sections_column is None or self._root_column is None or self._body_container is None:
+            self.show()
             return
-        self._scroll_offset = offset
+        self._root_column.controls[0] = self._header()
+        self._body_container.bgcolor = self._c("surface")
+        self._sections_column.controls = self._sections()
         try:
-            col.scroll_to(offset=offset, duration=0)
-        except Exception as ex:
-            logger.debug("Could not restore the scroll position: %s", type(ex).__name__)
+            self.page.update()
+        except Exception:
+            pass
 
     # ------------------------------------------------------------ accounts: state
 
@@ -417,10 +412,6 @@ class SettingsScreen(BaseScreen):
             return
         user_config.set(user_config.APPEARANCE_KEY, mode)
         theme.apply(self.page, mode=mode)
-        try:
-            self.page.update()
-        except Exception:
-            pass
         self._rerender()
 
     # ------------------------------------------------------------ storage / about
@@ -993,8 +984,8 @@ class SettingsScreen(BaseScreen):
 
     # ------------------------------------------------------------ build
 
-    def build(self) -> ft.Control:
-        sections = [
+    def _sections(self) -> List[ft.Control]:
+        return [
             self._section("Accounts", self._accounts()),
             self._section("Library", self._library()),
             self._section("Matching", self._matching()),
@@ -1003,8 +994,11 @@ class SettingsScreen(BaseScreen):
             self._section("Storage", self._storage()),
             self._section("About", self._about()),
         ]
-        body = kit.body(self.page, sections)
+
+    def build(self) -> ft.Control:
+        body = kit.body(self.page, self._sections())
+        self._body_container = body
         self._scroll_column = body.content          # the AUTO-scroll column kit.body makes
-        self._scroll_column.on_scroll = self._on_body_scroll
-        self._scroll_column.scroll_interval = 50
-        return ft.Column([self._header(), body], spacing=0, expand=True)
+        self._sections_column = self._scroll_column.controls[0].controls[0].content
+        self._root_column = ft.Column([self._header(), body], spacing=0, expand=True)
+        return self._root_column
