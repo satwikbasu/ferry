@@ -51,8 +51,10 @@ BROWSER_NAMES = {"chrome": "Chrome", "edge": "Edge", "firefox": "Firefox", "brav
 
 DELETE_BODY = ("This removes your saved logins, history and settings from this computer. "
                "Your playlists on Spotify and YouTube Music are not touched.")
-PRIVACY_LINE = ("Everything runs on this computer. Nothing is sent anywhere except "
-                "Spotify and YouTube Music.")
+PRIVACY_LINE = ("Everything runs on this computer. Your music data only talks to Spotify "
+                "and YouTube Music; optional update checks only ask GitHub for the latest version.")
+UPDATE_PRIVACY_NOTE = ("Checks GitHub Releases at most once a day and when you open Settings. "
+                       "Sends nothing about you.")
 DISCLAIMER = ("Ferry is not affiliated with Spotify or YouTube. It uses YouTube Music's "
               "unofficial web interface, so use it at your own risk.")
 HELPER_TEXT = "Stricter means fewer wrong songs but more gaps. 75 is right for almost everyone."
@@ -189,6 +191,9 @@ class SettingsScreen(BaseScreen):
         self._body_container: Optional[ft.Container] = None
         self._scroll_column: Optional[ft.Column] = None
         self._sections_column: Optional[ft.Column] = None
+        self._update_banner_host = None
+        self.auto_update_switch: Optional[ft.Switch] = None
+        self.check_updates_button: Optional[ft.Control] = None
 
     # ------------------------------------------------------------ entry / exit
 
@@ -203,6 +208,9 @@ class SettingsScreen(BaseScreen):
         if not self._identity_loaded:
             self._identity_loaded = True
             run_in_background(self._load_identity)
+        controller = self.app_state.get("update_controller")
+        if controller is not None and user_config.get_auto_update_check():
+            controller.check_for_updates(force=True, reason="settings")
 
     def _origin(self):
         origin = self.app_state.get("settings_origin")
@@ -221,12 +229,21 @@ class SettingsScreen(BaseScreen):
             self.show()
             return
         self._root_column.controls[0] = self._header()
+        if self._update_banner_host is not None:
+            self._update_banner_host.refresh()
         self._body_container.bgcolor = self._c("surface")
         self._sections_column.controls = self._sections()
         try:
             self.page.update()
         except Exception:
             pass
+
+    def _on_update_snapshot(self, snap) -> None:
+        if self._sections_column is None:
+            return
+        if self._update_banner_host is not None and not self._update_banner_host._mounted:
+            return
+        self._sections_column.controls = self._sections()
 
     # ------------------------------------------------------------ accounts: state
 
@@ -406,6 +423,14 @@ class SettingsScreen(BaseScreen):
 
     def set_notifications(self, enabled: bool) -> None:
         user_config.set_notifications_enabled(enabled)
+
+    def set_auto_update_check(self, enabled: bool) -> None:
+        user_config.set_auto_update_check(enabled)
+
+    def check_for_updates(self, e=None) -> None:
+        controller = self.app_state.get("update_controller")
+        if controller is not None:
+            controller.check_for_updates(force=True, reason="manual")
 
     def set_appearance(self, mode: str) -> None:
         if mode not in user_config.APPEARANCE_CHOICES:
@@ -937,6 +962,67 @@ class SettingsScreen(BaseScreen):
                        self._delete_step_one, danger=True, data="delete_everything"),
         ], spacing=SPACE["md"]), data="storage")
 
+    def _updates_block(self) -> ft.Control:
+        from src.utils.updater import UpdateStatus
+        controller = self.app_state.get("update_controller")
+        snap = controller.snapshot() if controller is not None else None
+        busy = bool(snap is not None and snap.status in (
+            UpdateStatus.CHECKING,
+            UpdateStatus.DOWNLOADING,
+            UpdateStatus.VERIFYING,
+            UpdateStatus.APPLYING,
+        ))
+        status_text = snap.message if snap is not None else ""
+        status_role = "onSurfaceVariant"
+        if snap is not None:
+            if snap.status == UpdateStatus.ERROR:
+                status_role = "error"
+            elif snap.status == UpdateStatus.UP_TO_DATE:
+                status_role = "success"
+            elif snap.status == UpdateStatus.AVAILABLE:
+                status_role = "info"
+        check_btn = ft.OutlinedButton(
+            text="Check for updates",
+            on_click=self.check_for_updates,
+            disabled=busy or controller is None,
+            height=40,
+            data="check_updates",
+            style=ft.ButtonStyle(
+                shape=ft.StadiumBorder(),
+                padding=ft.padding.symmetric(horizontal=16),
+                text_style=theme.text_style("labelLarge"),
+            ),
+        )
+        self.check_updates_button = check_btn
+        status_parts: List[ft.Control] = []
+        if busy:
+            status_parts.append(ft.ProgressRing(width=14, height=14, stroke_width=2,
+                                                color=self._c("primary")))
+        if status_text:
+            status_parts.append(kit.text(status_text, self.page, "bodySmall", status_role,
+                                         expand=True, data="update_status_text"))
+        status_row = ft.Row(status_parts, spacing=SPACE["sm"], expand=True,
+                            vertical_alignment=ft.CrossAxisAlignment.CENTER) if status_parts else ft.Container(expand=True)
+        auto_switch = theme.switch(
+            self.page,
+            user_config.get_auto_update_check(),
+            lambda e: self.set_auto_update_check(bool(e.control.value)),
+            "auto_update_switch",
+        )
+        self.auto_update_switch = auto_switch
+        return ft.Column([
+            ft.Row([check_btn, status_row], spacing=SPACE["md"],
+                   vertical_alignment=ft.CrossAxisAlignment.CENTER),
+            ft.Row([
+                ft.Column([
+                    kit.text("Check for updates automatically", self.page, "bodyLarge"),
+                    kit.text(UPDATE_PRIVACY_NOTE, self.page, "bodySmall", "onSurfaceVariant"),
+                ], spacing=2, expand=True),
+                auto_switch,
+            ], alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+               vertical_alignment=ft.CrossAxisAlignment.CENTER),
+        ], spacing=SPACE["md"], data="about:updates")
+
     def _about(self) -> ft.Control:
         muted = lambda value, role="bodyMedium": kit.text(value, self.page, role, "onSurfaceVariant")  # noqa: E731
         links = ft.Row([
@@ -959,6 +1045,7 @@ class SettingsScreen(BaseScreen):
                                        style=theme.text_style("mono", size=12),
                                        color=self._c("onSurfaceVariant"))], spacing=2)],
                    spacing=SPACE["md"]),
+            self._updates_block(),
             kit.text(app_config.APP_TAGLINE, self.page, "bodyMedium"),
             kit.text(PRIVACY_LINE, self.page, "bodyMedium", "onSurfaceVariant"),
             links,
@@ -1000,5 +1087,16 @@ class SettingsScreen(BaseScreen):
         self._body_container = body
         self._scroll_column = body.content          # the AUTO-scroll column kit.body makes
         self._sections_column = self._scroll_column.controls[0].controls[0].content
-        self._root_column = ft.Column([self._header(), body], spacing=0, expand=True)
+        controls: List[ft.Control] = [self._header()]
+        if self.app_state.get("update_controller") is not None:
+            from src.ui.update_banner import UpdateBannerHost
+            self._update_banner_host = UpdateBannerHost(
+                self.page,
+                self.app_state,
+                show_errors=False,
+                on_snapshot=self._on_update_snapshot,
+            )
+            controls.append(self._update_banner_host)
+        controls.append(body)
+        self._root_column = ft.Column(controls, spacing=0, expand=True)
         return self._root_column

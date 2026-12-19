@@ -33,6 +33,17 @@ MATCH_THRESHOLD_MIN = 60
 MATCH_THRESHOLD_MAX = 95
 # Settings > Notifications: desktop notifications on/off (default on).
 NOTIFICATIONS_KEY = "notifications_enabled"
+# Settings > About: opt-outable update checks against GitHub Releases (default on).
+AUTO_UPDATE_CHECK_KEY = "auto_update_check"
+LAST_UPDATE_CHECK_AT_KEY = "last_update_check_at"
+UPDATE_BACKOFF_UNTIL_KEY = "update_backoff_until"
+CACHED_UPDATE_KEY = "cached_update"
+# Browser helper fingerprint tracking (for post-update reload notice).
+LAST_SEEN_EXT_VERSION_KEY = "last_seen_extension_version"
+LAST_SEEN_EXT_HASH_KEY = "last_seen_extension_hash"
+PRE_UPDATE_EXT_VERSION_KEY = "pre_update_extension_version"
+PRE_UPDATE_EXT_HASH_KEY = "pre_update_extension_hash"
+EXT_RELOAD_PENDING_HASH_KEY = "extension_reload_pending_hash"
 APPEARANCE_CHOICES = ("light", "dark", "system")
 
 _CLIENT_ID_RE = re.compile(r"^[0-9a-f]{32}$")
@@ -166,3 +177,139 @@ def get_appearance() -> str:
     """'light' | 'dark' | 'system' (default; anything unknown is 'system')."""
     value = get(APPEARANCE_KEY, "system")
     return value if value in APPEARANCE_CHOICES else "system"
+
+
+def _update_fields(updates: Dict[str, Any], removals: tuple = ()) -> None:
+    """Apply several updates/removals in a single atomic file write."""
+    data = load()
+    for key, value in updates.items():
+        data[key] = value
+    for key in removals:
+        data.pop(key, None)
+    _save(data)
+
+
+def get_auto_update_check() -> bool:
+    """Whether automatic GitHub Releases update checks are enabled (default True)."""
+    value = get(AUTO_UPDATE_CHECK_KEY, True)
+    return value if isinstance(value, bool) else True
+
+
+def set_auto_update_check(enabled: bool) -> None:
+    set(AUTO_UPDATE_CHECK_KEY, bool(enabled))
+
+
+def get_last_update_check_at() -> Optional[float]:
+    """Epoch timestamp of the last completed update check, or None."""
+    value = get(LAST_UPDATE_CHECK_AT_KEY)
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value)
+
+
+def set_last_update_check_at(timestamp: float) -> None:
+    set(LAST_UPDATE_CHECK_AT_KEY, float(timestamp))
+
+
+def get_update_backoff_until() -> Optional[float]:
+    """Epoch timestamp until which automatic update checks should wait."""
+    value = get(UPDATE_BACKOFF_UNTIL_KEY)
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value)
+
+
+def set_update_backoff_until(timestamp: Optional[float]) -> None:
+    if timestamp is None:
+        remove(UPDATE_BACKOFF_UNTIL_KEY)
+    else:
+        set(UPDATE_BACKOFF_UNTIL_KEY, float(timestamp))
+
+
+def get_cached_update() -> Optional[Dict[str, str]]:
+    """Last discovered newer release metadata ({'version', 'release_url'}) or None."""
+    value = get(CACHED_UPDATE_KEY)
+    if not isinstance(value, dict):
+        return None
+    version = value.get("version")
+    release_url = value.get("release_url")
+    if not isinstance(version, str) or not version:
+        return None
+    prefix = app_config.REPO_URL.rstrip("/") + "/"
+    if not isinstance(release_url, str) or not release_url.startswith(prefix):
+        release_url = app_config.RELEASES_PAGE_URL
+    return {"version": version, "release_url": release_url}
+
+
+def set_cached_update(version: str, release_url: str) -> None:
+    prefix = app_config.REPO_URL.rstrip("/") + "/"
+    safe_url = release_url if release_url.startswith(prefix) else app_config.RELEASES_PAGE_URL
+    set(CACHED_UPDATE_KEY, {"version": version, "release_url": safe_url})
+
+
+def clear_cached_update() -> None:
+    remove(CACHED_UPDATE_KEY)
+
+
+def get_last_seen_extension() -> Dict[str, Optional[str]]:
+    data = load()
+    version = data.get(LAST_SEEN_EXT_VERSION_KEY)
+    ext_hash = data.get(LAST_SEEN_EXT_HASH_KEY)
+    return {
+        "version": version if isinstance(version, str) and version else None,
+        "hash": ext_hash if isinstance(ext_hash, str) and ext_hash else None,
+    }
+
+
+def set_last_seen_extension(version: Optional[str], ext_hash: Optional[str]) -> None:
+    updates: Dict[str, Any] = {}
+    removals = []
+    if version:
+        updates[LAST_SEEN_EXT_VERSION_KEY] = version
+    else:
+        removals.append(LAST_SEEN_EXT_VERSION_KEY)
+    if ext_hash:
+        updates[LAST_SEEN_EXT_HASH_KEY] = ext_hash
+    else:
+        removals.append(LAST_SEEN_EXT_HASH_KEY)
+    _update_fields(updates, tuple(removals))
+
+
+def get_pre_update_extension() -> Dict[str, Optional[str]]:
+    data = load()
+    version = data.get(PRE_UPDATE_EXT_VERSION_KEY)
+    ext_hash = data.get(PRE_UPDATE_EXT_HASH_KEY)
+    return {
+        "version": version if isinstance(version, str) and version else None,
+        "hash": ext_hash if isinstance(ext_hash, str) and ext_hash else None,
+    }
+
+
+def set_pre_update_extension(version: Optional[str], ext_hash: Optional[str]) -> None:
+    updates: Dict[str, Any] = {}
+    removals = []
+    if version:
+        updates[PRE_UPDATE_EXT_VERSION_KEY] = version
+    else:
+        removals.append(PRE_UPDATE_EXT_VERSION_KEY)
+    if ext_hash:
+        updates[PRE_UPDATE_EXT_HASH_KEY] = ext_hash
+    else:
+        removals.append(PRE_UPDATE_EXT_HASH_KEY)
+    _update_fields(updates, tuple(removals))
+
+
+def clear_pre_update_extension() -> None:
+    _update_fields({}, (PRE_UPDATE_EXT_VERSION_KEY, PRE_UPDATE_EXT_HASH_KEY))
+
+
+def get_extension_reload_pending_hash() -> Optional[str]:
+    value = get(EXT_RELOAD_PENDING_HASH_KEY)
+    return value if isinstance(value, str) and value else None
+
+
+def set_extension_reload_pending_hash(ext_hash: Optional[str]) -> None:
+    if ext_hash:
+        set(EXT_RELOAD_PENDING_HASH_KEY, ext_hash)
+    else:
+        remove(EXT_RELOAD_PENDING_HASH_KEY)

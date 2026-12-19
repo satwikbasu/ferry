@@ -254,7 +254,9 @@ class MigrationProgressScreen(BaseScreen):
         if hasattr(self.page, 'run_task'):
             self.page.run_task(self.start_migration)
 
-        screen = kit.screen(p, body, step=2, footer_bar=footer, settings_enabled=False)
+        from src.ui.update_banner import make_update_banner
+        screen = kit.screen(p, body, step=2, footer_bar=footer, settings_enabled=False,
+                            top_banner=make_update_banner(p, self.app_state))
         self._dim_disabled_gear(screen)
         return screen
 

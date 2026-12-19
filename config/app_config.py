@@ -46,6 +46,16 @@ LEGACY_APP_ID = "playlist_migrator"
 REPO_URL = "https://github.com/satwikbasu/ferry"
 GUIDE_URL = "https://satwikbasu.github.io/ferry"
 ISSUES_URL = REPO_URL + "/issues"
+RELEASES_PAGE_URL = REPO_URL + "/releases"
+RELEASES_API_URL = (
+    "https://api.github.com/repos/"
+    + REPO_URL.removeprefix("https://github.com/")
+    + "/releases/latest"
+)
+UPDATE_CHECK_INTERVAL_SECONDS = 24 * 60 * 60
+UPDATE_WINDOWS_ASSET = "Ferry-Setup-x64.exe"
+UPDATE_LINUX_ASSET = "Ferry-x86_64.AppImage"
+UPDATE_CHECKSUMS_ASSET = "SHA256SUMS"
 CONTACT_EMAIL = "satwikbasu001@gmail.com"
 LICENSE_NAME = "MIT"
 

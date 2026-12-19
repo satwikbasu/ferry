@@ -343,8 +343,10 @@ class ResultsScreen(BaseScreen):
             self._build_summary_card(),
             self._build_playlist_list(),
         ], spacing=SPACE["lg"])
+        from src.ui.update_banner import make_update_banner
         return kit.screen(self.page, body, step=None, footer_bar=self._build_footer(),
-                          on_settings=self._on_settings_click)
+                          on_settings=self._on_settings_click,
+                          top_banner=make_update_banner(self.page, self.app_state))
 
     def _summary_row(self, icon: str, main: ft.Control, sub: Optional[str] = None,
                      actions: Optional[List[ft.Control]] = None, data: str = "row") -> ft.Container:

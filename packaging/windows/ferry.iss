@@ -136,10 +136,27 @@ begin
     '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
-function CloseRunningFerry(const AppDir: String; Silent: Boolean): Boolean;
+{ Wait up to MaxSeconds for processes inside AppDir to exit on their own. }
+function WaitForAppToExit(const AppDir: String; MaxSeconds: Integer): Boolean;
+var
+  ResultCode: Integer;
+begin
+  Result := False;
+  if Exec(PowerShellExe(),
+      '-NoProfile -NonInteractive -Command "$end=(Get-Date).AddSeconds(' + IntToStr(MaxSeconds) +
+      '); while ((Get-Date) -lt $end) { if (-not (' + InAppDirFilter(AppDir) +
+      ')) { exit 0 }; Start-Sleep -Milliseconds 500 }; exit 1"',
+      '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
+    Result := (ResultCode = 0);
+end;
+
+function CloseRunningFerry(const AppDir: String; Silent: Boolean; WaitForExit: Boolean): Boolean;
 begin
   Result := True;
   if (AppDir = '') or not DirExists(AppDir) or not AppIsRunning(AppDir) then
+    exit;
+  { Give an in-app update launch time to finish its clean shutdown. }
+  if WaitForExit and WaitForAppToExit(AppDir, 10) then
     exit;
   if not Silent then
     if MsgBox('Ferry is running and needs to close first.' + #13#10#13#10 +
@@ -155,13 +172,13 @@ end;
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
-  if not CloseRunningFerry(ExpandConstant('{app}'), WizardSilent()) then
+  if not CloseRunningFerry(ExpandConstant('{app}'), WizardSilent(), True) then
     Result := 'Ferry is still running. Close it (tray icon > Quit) and run Setup again.';
 end;
 
 function InitializeUninstall(): Boolean;
 begin
-  Result := CloseRunningFerry(ExpandConstant('{app}'), UninstallSilent());
+  Result := CloseRunningFerry(ExpandConstant('{app}'), UninstallSilent(), False);
 end;
 
 procedure RemoveNativeHostKeys();
