@@ -81,15 +81,21 @@ def _multipart(fields: dict, file_field: str, filename: str, content: bytes) -> 
 
 def sign(xpi: Path, guid: str, version: str, issuer: str, secret: str, out: Path, wait: int = 600) -> Path:
     url = f"{API}/addons/{urllib.parse.quote(guid)}/versions/{urllib.parse.quote(version)}/"
-    body, ctype = _multipart({"channel": "unlisted"}, "upload", xpi.name, xpi.read_bytes())
+    # Ask before submitting: Mozilla blocks some shared build-machine addresses from uploading, and an
+    # unchanged add-on needs no upload at all.
     try:
-        _request("PUT", url, issuer, secret, body, ctype).read()
+        _request("GET", url, issuer, secret).read()
+        print(f"Version {version} is already on Mozilla; downloading its signed file.", flush=True)
     except urllib.error.HTTPError as e:
-        detail = e.read()[:600].decode(errors="replace")
-        if e.code == 409 and "already exists" in detail:
-            print(f"Version {version} is already on Mozilla; downloading its signed file.", flush=True)
-        else:
-            raise SystemExit(f"Mozilla refused the upload (HTTP {e.code}): {detail}")
+        if e.code != 404:
+            raise SystemExit(f"Mozilla refused the version check (HTTP {e.code}): {e.read()[:600].decode(errors='replace')}")
+        body, ctype = _multipart({"channel": "unlisted"}, "upload", xpi.name, xpi.read_bytes())
+        try:
+            _request("PUT", url, issuer, secret, body, ctype).read()
+        except urllib.error.HTTPError as put_error:
+            detail = put_error.read()[:600].decode(errors="replace")
+            if put_error.code != 409 or "already exists" not in detail:
+                raise SystemExit(f"Mozilla refused the upload (HTTP {put_error.code}): {detail}")
     deadline = time.time() + wait
     while time.time() < deadline:
         time.sleep(5)
