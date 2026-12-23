@@ -50,7 +50,7 @@
     <div class="wrap narrow prose">
       <h1>Privacy policy</h1>
       <p class="page-intro">Short version: Ferry runs on your computer. We never see your music, your accounts or your data.</p>
-      <p>Last updated 5 December 2026. Applies to Ferry 0.9.2, the Ferry Connector browser helper, and this website.</p>
+      <p>Last updated 23 December 2026. Applies to Ferry 0.9.3, the Ferry Connector browser helper, and this website.</p>
 
       <h2>Who we are</h2>
       <p>Ferry is a free, open source app made by one developer, Satwik Basu. You can reach me at satwikbasu001@gmail.com.</p>
@@ -73,12 +73,17 @@
       (Windows Credential Manager, or the keyring on Linux). Ferry never sees or stores your passwords.</p>
 
       <h2>Who Ferry talks to</h2>
-      <p>Ferry only connects to these two services, directly from your computer:</p>
+      <p>Ferry only connects to these services, directly from your computer:</p>
       <ul>
-        <li><b>Spotify Web API</b>, to read your playlists, your songs, your profile name and whether you have Premium.
+        <li><b>Spotify Web API</b>, to read your playlists, your songs and your profile name, and your Premium status when Spotify provides it.
         Spotify's <a href="https://www.spotify.com/legal/privacy-policy/">privacy policy</a> applies.</li>
         <li><b>YouTube Music</b>, to search for songs, make playlists and add songs to them.
         Google's <a href="https://policies.google.com/privacy">privacy policy</a> applies.</li>
+        <li><b>GitHub</b>, to check for a new version of Ferry, at most once a day and when you open Settings.
+        Ferry sends no account, version or computer details, though GitHub sees your IP address, as any website does.
+        You can switch the check off in Settings, under About. If you click Update, Ferry downloads the new version
+        from GitHub and checks it against the published checksum file.
+        GitHub's <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">privacy statement</a> applies.</li>
       </ul>
       <p>The app sends nothing to the developer. There is no Ferry server, no account, no analytics, no ads and no tracking inside Ferry.</p>
 
@@ -127,7 +132,7 @@
         <li>Free and open source, MIT License</li>
       </ul>
       <p>Questions? Write to satwikbasu001@gmail.com</p>
-      <p>Ferry 0.9.2. Ferry is not affiliated with Spotify or YouTube.</p>
+      <p>Ferry 0.9.3. Ferry is not affiliated with Spotify or YouTube.</p>
     </div>
   </footer>
   <script src="assets/js/site.js" defer></script>

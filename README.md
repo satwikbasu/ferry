@@ -114,7 +114,7 @@ The [step-by-step guide](https://satwikbasu.github.io/ferry/) has a picture for 
 
 ## Privacy
 
-Ferry runs on your computer. It sends nothing to the developer, and your saved logins are encrypted on your disk. This website counts visits with a small counter that sets no cookies. [Read the privacy policy.](https://satwikbasu.github.io/ferry/privacy.html)
+Ferry runs on your computer. It sends nothing to the developer, and your saved logins are encrypted on your disk. It asks GitHub once a day whether a newer version exists (you can turn that off in Settings). This website counts visits with a small counter that sets no cookies. [Read the privacy policy.](https://satwikbasu.github.io/ferry/privacy.html)
 
 ## Roadmap
 

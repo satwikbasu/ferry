@@ -3,11 +3,11 @@
 All notable changes to Ferry are listed here. Versions follow
 [Semantic Versioning](https://semver.org/); 0.x releases are public betas.
 
-## [Unreleased]
+## [0.9.3] - 2026-12-23
 
 ### Added
 
-- Update Ferry from inside the app on Windows and Linux (#12). Ferry checks GitHub Releases at most once a day and when you open Settings (can be turned off in Settings > About), verifies downloads against `SHA256SUMS`, waits for any running playlist migration to finish or pause before restarting, and lets you know when the unpacked browser helper changed.
+- Update Ferry from inside the app on Windows and Linux (#12). Ferry checks GitHub Releases at most once a day and when you open Settings (can be turned off in Settings > About), verifies downloads against `SHA256SUMS`, waits for any running playlist migration to finish or pause before restarting, and lets you know when the unpacked browser helper changed. Thanks @Joydeep2005Banik.
 
 ## [0.9.2] - 2026-12-14
 

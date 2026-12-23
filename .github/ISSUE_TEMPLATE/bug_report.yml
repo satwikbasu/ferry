@@ -34,7 +34,7 @@ body:
     attributes:
       label: Ferry version
       description: Shown in Settings > About.
-      placeholder: "0.9.2"
+      placeholder: "0.9.3"
     validations:
       required: true
   - type: dropdown
