@@ -150,9 +150,13 @@ def footer(page, actions: List[ft.Control], left: Optional[ft.Control] = None) -
 
 
 def screen(page, content: ft.Control, step: Optional[int] = None, footer_bar: Optional[ft.Control] = None,
-           on_settings: Optional[Callable] = None, settings_enabled: bool = True) -> ft.Column:
-    """Assemble header + body + footer into a full-window screen."""
-    parts = [header(page, step, on_settings, settings_enabled), content]
+           on_settings: Optional[Callable] = None, settings_enabled: bool = True,
+           top_banner: Optional[ft.Control] = None) -> ft.Column:
+    """Assemble header + optional banner + body + footer into a full-window screen."""
+    parts = [header(page, step, on_settings, settings_enabled)]
+    if top_banner is not None:
+        parts.append(top_banner)
+    parts.append(content)
     if footer_bar is not None:
         parts.append(footer_bar)
     return ft.Column(parts, spacing=0, expand=True)

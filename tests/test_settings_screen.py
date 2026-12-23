@@ -126,8 +126,9 @@ class TestBuild:
                          "Light", "Dark", "Match system", "Clear cache",
                          "Delete everything and start over",
                          "Clearing the cache keeps your migration history.",
-                         "Everything runs on this computer. Nothing is sent anywhere except "
-                         "Spotify and YouTube Music.", "Open log folder"):
+                         "Everything runs on this computer. Your music data only talks to Spotify "
+                         "and YouTube Music; optional update checks only ask GitHub for the latest version.",
+                         "Open log folder"):
             assert expected in text, expected
 
     def test_removed_fields_are_gone(self, screen):

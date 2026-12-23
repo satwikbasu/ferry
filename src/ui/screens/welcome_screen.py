@@ -392,12 +392,14 @@ class WelcomeScreen(BaseScreen):
         self._render_youtube(update=False)
         self._update_continue_button()
 
+        from src.ui.update_banner import make_update_banner
         return kit.screen(
             self.page,
             kit.body(self.page, [title, spotify_card, youtube_card], spacing=theme.SPACE["lg"]),
             step=0,
             footer_bar=kit.footer(self.page, [self.continue_button]),
             on_settings=self._on_settings_click,
+            top_banner=make_update_banner(self.page, self.app_state),
         )
 
     def _service_header(self, service: str, title: ft.Text, status_row: ft.Row,

@@ -17,6 +17,9 @@ atexit.register(shutil.rmtree, _TEST_HOME, True)
 # initialize_app_state() starts the capture hub; tests must never open an IPC
 # listener or write run/ files under the real home directory.
 os.environ.setdefault("FERRY_NO_HUB", "1")
+# initialize_app_state() creates UpdateController; tests must never start
+# background update checks or contact GitHub.
+os.environ.setdefault("FERRY_NO_UPDATE_CHECK", "1")
 
 import pytest
 

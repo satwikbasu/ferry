@@ -170,6 +170,7 @@ def initialize_app_state() -> dict:
         'playlist_results': [],
         'migration_job_ids': [],
         'capture_hub': None,
+        'update_controller': None,
     }
 
     # Capture hub: lets the browser extension (via the native host) hand over
@@ -182,6 +183,15 @@ def initialize_app_state() -> dict:
             app_state['capture_hub'] = hub
         except Exception as e:
             logger.warning(f"Capture hub unavailable: {e}")
+
+    # In-app update controller: checks GitHub Releases anonymously and handles
+    # verified downloads and restarts. Failure must never block the app.
+    if not os.environ.get("FERRY_NO_UPDATE_CHECK"):
+        try:
+            from src.utils.updater import UpdateController
+            app_state['update_controller'] = UpdateController(app_state)
+        except Exception as e:
+            logger.warning(f"Update checker unavailable: {e}")
     
     logger.info("Application state initialized successfully")
     return app_state
@@ -223,6 +233,10 @@ def cleanup_app_state(app_state: dict) -> None:
     guard = app_state.get('sleep_guard')
     if guard is not None:
         step("sleep guard", guard.stop)
+
+    updater = app_state.get('update_controller')
+    if updater is not None and hasattr(updater, 'shutdown'):
+        step("updater", updater.shutdown)
 
     hub = app_state.get('capture_hub')
     if hub is not None:
@@ -590,7 +604,7 @@ def show_window(page, app_state: dict) -> None:
     _set_window_hidden(page, False)
 
 
-def quit_application(page, app_state: dict) -> None:
+def quit_application(page, app_state: dict, post_cleanup=None) -> None:
     """Really quit: stop the migration, release resources, destroy the window."""
     logger = logging.getLogger(__name__)
     logger.info("Quitting application")
@@ -602,6 +616,17 @@ def quit_application(page, app_state: dict) -> None:
     if tray is not None:
         tray.stop()
     cleanup_app_state(app_state)
+    if post_cleanup is not None:
+        lock = app_state.get('instance_lock')
+        if lock is not None:
+            try:
+                lock.release()
+            except Exception:
+                pass
+        try:
+            post_cleanup()
+        except Exception as e:
+            logger.warning(f"Post-cleanup step failed: {e}")
     if page is not None:
         try:
             page.window.destroy()
@@ -766,6 +791,7 @@ def handle_exception(page: ft.Page, exception: Exception) -> None:
 # Set by the real entry point only; tests and embedders never get a forced exit.
 _FORCE_EXIT_FN = None
 _APP_STATE: Optional[dict] = None
+_INSTANCE_LOCK = None
 
 
 def main(page: ft.Page) -> None:
@@ -817,6 +843,12 @@ def main(page: ft.Page) -> None:
         app_state['sleep_guard'] = sleep_guard  # cleanup (tray Quit) releases it
         if _FORCE_EXIT_FN is not None:
             app_state.setdefault('exit_fn', _FORCE_EXIT_FN)
+        if _INSTANCE_LOCK is not None:
+            app_state.setdefault('instance_lock', _INSTANCE_LOCK)
+        app_state.setdefault(
+            'quit_for_update',
+            lambda post_cleanup=None: quit_application(page, app_state, post_cleanup=post_cleanup),
+        )
         global _APP_STATE
         _APP_STATE = app_state
 
@@ -839,6 +871,15 @@ def main(page: ft.Page) -> None:
         logger.info("Creating WelcomeScreen...")
         welcome_screen = WelcomeScreen(page, app_state)
         welcome_screen.show(show_back=False, progress_text="Step 1 of 5")
+
+        updater = app_state.get('update_controller')
+        if updater is not None:
+            try:
+                updater.record_extension_state_on_startup()
+                updater.cleanup_stale_files()
+                updater.check_for_updates(force=False, reason="startup")
+            except Exception as e:
+                logger.debug(f"Startup update check skipped: {e}")
         
         logger.info("Application initialized successfully")
         logger.info("Ready for user interaction")
@@ -924,6 +965,7 @@ if __name__ == "__main__":
         # Start the Flet application
         logger.info("Starting Flet application...")
         _FORCE_EXIT_FN = os._exit
+        _INSTANCE_LOCK = instance_lock
         ft.app(target=main, assets_dir=str(ASSETS_DIR))
 
         # The window is gone. Make sure resources are released, then end the

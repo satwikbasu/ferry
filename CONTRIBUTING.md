@@ -55,9 +55,9 @@ packages. CI runs the same command on Linux and Windows for every pull request.
 - **No em-dashes in text the app shows.** `tests/test_no_em_dashes.py` checks
   every user-visible string. Use a comma, colon or a new sentence instead.
   Comments and docstrings are fine.
-- **Keep it local.** Ferry has no server and sends nothing anywhere except to
-  Spotify and YouTube Music. Do not add telemetry, update pings or third-party
-  services.
+- **Keep it local.** Everything runs on this computer. Your music data only
+  talks to Spotify and YouTube Music; optional update checks only ask GitHub
+  for the latest version. Do not add telemetry or third-party services.
 - **Never log secrets.** Cookie values, tokens and the `authorization` header
   must not reach `app.log`. Use the redaction helpers in
   `src/capture/protocol.py`.

@@ -281,8 +281,10 @@ class PlaylistSelectionScreen(BaseScreen):
         self._render()
 
         page.run_task(self.load_playlists)
+        from src.ui.update_banner import make_update_banner
         return kit.screen(page, content, step=1, footer_bar=footer_bar,
-                          on_settings=self._open_settings)
+                          on_settings=self._open_settings,
+                          top_banner=make_update_banner(page, self.app_state))
 
     # ------------------------------------------------------------ loading
 
